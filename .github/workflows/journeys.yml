@@ -33,9 +33,9 @@ jobs:
     permissions:
       contents: read
       issues: read
-    uses: nitsuah/.github/.github/workflows/journeys.yml@75e0607d9cd8401b2bbdd0ca46aa499c669f6834
+    uses: nitsuah/.github/.github/workflows/journeys.yml@cb4f4917fdcda7682fba4d17bf2b82513cbeb084 # main (nitsuah/.github#466)
     with:
-      kit-ref: 75e0607d9cd8401b2bbdd0ca46aa499c669f6834 # same commit as the workflow ref above; bump both together
+      kit-ref: cb4f4917fdcda7682fba4d17bf2b82513cbeb084 # same commit as the workflow ref above; bump both together
       # Keep in step with @playwright/test in app/package-lock.json.
       image: mcr.microsoft.com/playwright:v1.65.1-jammy
       setup: cd app && npm ci --no-audit --no-fund
@@ -49,9 +49,9 @@ jobs:
     permissions:
       contents: write # bot/journeys branch only
       issues: write
-    uses: nitsuah/.github/.github/workflows/journeys.yml@75e0607d9cd8401b2bbdd0ca46aa499c669f6834
+    uses: nitsuah/.github/.github/workflows/journeys.yml@cb4f4917fdcda7682fba4d17bf2b82513cbeb084 # main (nitsuah/.github#466)
     with:
-      kit-ref: 75e0607d9cd8401b2bbdd0ca46aa499c669f6834 # same commit as the workflow ref above; bump both together
+      kit-ref: cb4f4917fdcda7682fba4d17bf2b82513cbeb084 # same commit as the workflow ref above; bump both together
       image: mcr.microsoft.com/playwright:v1.65.1-jammy
       setup: cd app && npm ci --no-audit --no-fund
       command: cd app && npm run test:journeys

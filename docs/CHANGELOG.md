@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: nightly journeys use the shared kit revision that runs tests and issue filing in separate jobs (nitsuah/.github#466). The live crawl tracks its own harness issue (`suite: live-crawl`).
+
 ### Fixed (Flappy and screenshots)
 
 - Flappy Bird runs again: the animation loop was never attached, so the canvas stayed black. Its start button is clickable (#438).
