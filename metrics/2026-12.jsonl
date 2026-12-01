@@ -1,1 +1,2 @@
 {"date":"2026-12-01","run":"https://github.com/nitsuah/games/actions/runs/46601718856","sha":"9b17e4cc290bd197e452d384410a11025671bc2e","total":7,"passed":7,"failed":0,"flaky":0,"skipped":0,"coverage":{"covered":3,"total":9},"failures":[],"flakyJourneys":[],"actions":[]}
+{"date":"2026-12-01","run":"https://github.com/nitsuah/games/actions/runs/46607993717","sha":"9b17e4cc290bd197e452d384410a11025671bc2e","suite":"live-crawl","total":11,"passed":11,"failed":0,"flaky":0,"skipped":0,"coverage":{"covered":0,"total":9},"failures":[],"flakyJourneys":[],"actions":[]}
