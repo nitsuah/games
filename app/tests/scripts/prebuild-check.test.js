@@ -33,6 +33,14 @@ describe('prebuild-check collectErrors', () => {
     expect(errors[0].reason).toContain('@react-three/fiber');
   });
 
+  test.each(['@react-three/drei', '@react-three/cannon'])('flags a %s import', (pkg) => {
+    write('bad.jsx', `import { Something } from '${pkg}';\\n`);
+    const errors = collectErrors(dir);
+    expect(errors).toHaveLength(1);
+    expect(errors[0].file.endsWith('bad.jsx')).toBe(true);
+    expect(errors[0].reason).toContain(pkg);
+  });
+
   test('scans subdirectories', () => {
     write('sub/deep.js', "import * as THREE from 'three';\n");
     const errors = collectErrors(dir);
