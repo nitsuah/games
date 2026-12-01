@@ -20,12 +20,12 @@ concurrency:
 
 jobs:
   crawl:
-    uses: nitsuah/.github/.github/workflows/journeys.yml@cb4f4917fdcda7682fba4d17bf2b82513cbeb084 # main (nitsuah/.github#466)
+    uses: nitsuah/.github/.github/workflows/journeys.yml@726c4d62ed58d3c98737cebf569395a0fbb19176 # main (nitsuah/.github#472)
     permissions:
       contents: write # bot/journeys branch only (BUGS.md, metrics)
       issues: write
     with:
-      kit-ref: cb4f4917fdcda7682fba4d17bf2b82513cbeb084
+      kit-ref: 726c4d62ed58d3c98737cebf569395a0fbb19176
       suite: live-crawl # tracks its harness issue apart from the journeys
       # Keep in step with @playwright/test in app/package-lock.json.
       image: mcr.microsoft.com/playwright:v1.65.1-jammy
