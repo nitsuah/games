@@ -74,7 +74,8 @@ describe('ObjectPool', () => {
     // Reacquire twice - each original reference appears exactly once, no duplicates
     const first = pool.acquire();
     const second = pool.acquire();
-    expect([first, second].sort()).toEqual([a, b].sort());
+    expect([first, second]).toContain(a);
+    expect([first, second]).toContain(b);
     expect(first).not.toBe(second);
   });
 });
