@@ -48,6 +48,35 @@ describe('ObjectPool', () => {
     pool.releaseAll();
     expect(pool.getStats()).toEqual({ available: 3, active: 0, total: 3 });
   });
+
+  it('releaseAll iterates active Set in insertion order for LIFO reuse', () => {
+    const pool = new ObjectPool(() => ({}), 0);
+    const a = pool.acquire();
+    const b = pool.acquire();
+    // active Set now has [a, b] in insertion order
+    pool.releaseAll();
+    // releaseAll iterates Set (insertion order) and pushes a then b
+    // pool array becomes [a, b], so pop() returns b then a (LIFO)
+    expect(pool.acquire()).toBe(b);
+    expect(pool.acquire()).toBe(a);
+    expect(pool.getStats()).toEqual({ available: 0, active: 2, total: 2 });
+  });
+
+  it('releaseAll is idempotent - calling again with no active objects does not duplicate entries', () => {
+    const pool = new ObjectPool(() => ({}), 0);
+    const a = pool.acquire();
+    const b = pool.acquire();
+    pool.releaseAll();
+    // First releaseAll moved a, b to pool
+    pool.releaseAll(); // Second call with empty active set
+    // Stats should remain { available: 2, active: 0, total: 2 }
+    expect(pool.getStats()).toEqual({ available: 2, active: 0, total: 2 });
+    // Reacquire twice - each original reference appears exactly once, no duplicates
+    const first = pool.acquire();
+    const second = pool.acquire();
+    expect([first, second].sort()).toEqual([a, b].sort());
+    expect(first).not.toBe(second);
+  });
 });
 
 describe('ParticlePool', () => {
