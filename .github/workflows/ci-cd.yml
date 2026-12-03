@@ -35,7 +35,7 @@ jobs:
     - name: Install Playwright browsers
       run: |
         cd app
-        npx playwright install --with-deps chromium
+        npx playwright install --with-deps chromium webkit
     
     - name: Run lint
       run: |
