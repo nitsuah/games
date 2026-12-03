@@ -30,6 +30,10 @@ module.exports = defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      name: 'webkit-mobile',
+      use: { ...devices['iPhone 13'], browserName: 'webkit' },
+    },
   ],
 
   /* Run your local dev server before starting the tests */
