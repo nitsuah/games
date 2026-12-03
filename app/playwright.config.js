@@ -30,6 +30,13 @@ module.exports = defineConfig({
       name: 'chromium',
       use: { ...devices['Desktop Chrome'] },
     },
+    {
+      // The iPhone touch tests again, on Safari's engine. Not a real-device check.
+      name: 'webkit-mobile',
+      testMatch: 'standalone-mobile.spec.js',
+      grep: /iPhone/,
+      use: { ...devices['iPhone 13'], browserName: 'webkit' },
+    },
   ],
 
   /* Run your local dev server before starting the tests */
