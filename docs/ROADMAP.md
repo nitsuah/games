@@ -17,7 +17,7 @@ Last Updated: 2026-09-24
 - [x] Add unit/E2E test coverage for Memory Match and Dodge Blocks (iframe-hosted standalone games; not covered by the existing Jest suite).
 - [x] Add high-score persistence to Memory Match (currently shows a win alert but doesn't save best time/moves to localStorage).
 - [x] Add mobile touch controls to Dodge Blocks (pointer steering and on-screen buttons inside the game iframe; it does not use the shared component below).
-- [ ] **Shared touch-control component** — a single reusable on-screen d-pad/button component; Dodge Blocks is the first consumer, any future mobile game the second. *(moved up from 2026 Q4 exploratory — Dodge Blocks depends on it)*
+- [ ] **Shared touch-control component** — a single reusable on-screen d-pad/button component; Dodge Blocks shipped its own standalone touch controls, so it is not a consumer; the first consumer will be the next mobile game. *(moved up from 2026 Q4 exploratory)*
 - [ ] Re-verify Mobile Safari / Mobile Chrome and update the ⚠️ rows in `docs/METRICS.md`'s browser compatibility table.
 
 ### Exploratory *(carried from 2026 Q4)*
