@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Security: update minimatch to ^11.0.13 to address all known vulnerabilities (GHSA-g3hv-75wg-m249, GHSA-cf2h-pxjq-68xw, GHSA-c859-jr93-m5j4, GHSA-hqmv-qgp3-jx75, GHSA-3924-r96c-gp9w, GHSA-2mvf-44v5-7m6v, GHSA-49wm-jrhm-7jr8). deepmerge 4.3.1 already patched for GHSA-gcqx-w48m-w2h4.
+
 - CI: bump the Playwright container image to v1.66.0 in the journeys and live-crawl workflows to match the pinned `@playwright/test` 1.66.0 (browser revision mismatch broke the nightly run).
 
 - Refactor: move the canvas drawing helpers out of `app/lib/tank/TankGame.jsx` into `app/lib/tank/tankRenderer.js`; no behavior change.
