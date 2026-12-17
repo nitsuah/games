@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect } from 'react';
+import { useState, useCallback, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { useSound } from '@/utils/audio/useSound';
 import { useAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -42,7 +42,42 @@ import { generateInitialTargets, getTargetCountForWave } from '@/lib/asteroid/_c
 import { useScreenShake } from '@/lib/shared/ui/useScreenShake';
 import { pauseComboTimer, resumeComboTimer } from './comboTimer';
 
-const Game = ({ onHit, onMiss }) => {
+/**
+ * @typedef {Object} TouchInput
+ * @property {(keys: { forward: boolean; backward: boolean; left: boolean; right: boolean }) => void} setMovementKeys
+ * @property {(x: number, y: number) => void} setAimInput
+ * @property {(held: boolean) => void} setShootInput
+ * @property {(held: boolean) => void} setReloadInput
+ */
+
+/**
+ * @type {React.ForwardRefExoticComponent<{ onHit: () => void; onMiss: () => void } & TouchInput & React.RefAttributes<HTMLDivElement>>}
+ */
+const Game = forwardRef(
+  (props, ref) => {
+  const { onHit, onMiss } = props;
+
+  // Touch input state
+  const touchMovementKeysRef = useRef({ forward: false, backward: false, left: false, right: false });
+  const touchAimInputRef = useRef({ x: 0, y: 0 });
+  const touchShootRef = useRef(false);
+  const touchReloadRef = useRef(false);
+
+  // Expose touch control methods to parent
+  useImperativeHandle(ref, () => ({
+    setMovementKeys: (keys) => {
+      touchMovementKeysRef.current = keys;
+    },
+    setAimInput: (x, y) => {
+      touchAimInputRef.current = { x, y };
+    },
+    setShootInput: (held) => {
+      touchShootRef.current = held;
+    },
+    setReloadInput: (held) => {
+      touchReloadRef.current = held;
+    },
+  }));
   const { musicEnabled } = useAudio();
   const { settings } = useSettings();
   const [shakeStyle, triggerShake] = useScreenShake(settings.reduceMotion);
@@ -120,12 +155,13 @@ const Game = ({ onHit, onMiss }) => {
 
   // Score popups state
   const [scorePopups, setScorePopups] = useState([]);
-  
+
   // Crosshair state
   const [playerVelocity, setPlayerVelocity] = useState(0);
   const [crosshairHitFlash, setCrosshairHitFlash] = useState(false);
   const [showMuzzleFlash, setShowMuzzleFlash] = useState(false);
   const [showKillStreak, setShowKillStreak] = useState(false);
+
 
   // Power-up and flash overlay state/logic
   const {
@@ -608,6 +644,11 @@ const Game = ({ onHit, onMiss }) => {
         trailQuality={trailQuality}
         scorePopups={scorePopups}
         setPlayerVelocity={setPlayerVelocity}
+        // Pass touch refs directly so they stay reactive
+        touchMovementKeysRef={touchMovementKeysRef}
+        touchAimInputRef={touchAimInputRef}
+        touchShootInputRef={touchShootRef}
+        touchReloadInputRef={touchReloadRef}
       />
       {/* HUD Layout - Organized in 4 corners */}
       
@@ -755,6 +796,6 @@ const Game = ({ onHit, onMiss }) => {
       )}
     </div>
   );
-};
+})
 
 export default Game;

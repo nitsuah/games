@@ -44,6 +44,11 @@ const GameCanvas = ({
   scorePopups = [],
   setPlayerVelocity,
   onCanvasCreated,
+  // Touch input refs passed from parent
+  touchMovementKeysRef,
+  touchAimInputRef,
+  touchShootInputRef,
+  touchReloadInputRef,
 }) => {
   return (
     <Canvas
@@ -68,6 +73,10 @@ const GameCanvas = ({
         setShowBlueFlash={setShowBlueFlash}
         speedBoostActive={speedBoostActive}
         setPlayerVelocity={setPlayerVelocity}
+        touchMovementKeys={touchMovementKeysRef?.current}
+        touchAimInput={touchAimInputRef?.current}
+        touchShootInput={touchShootInputRef?.current}
+        touchReloadInput={touchReloadInputRef?.current}
       />
       <ShootingSystem
         onHit={onHit}
@@ -84,6 +93,8 @@ const GameCanvas = ({
         setCooldowns={setCooldowns}
         setShowLaser={setShowLaser}
         rapidFireActive={rapidFireActive}
+        touchShootInput={touchShootInputRef?.current}
+        touchReloadInput={touchReloadInputRef?.current}
       />
       <CollisionDetection
         targets={targets}

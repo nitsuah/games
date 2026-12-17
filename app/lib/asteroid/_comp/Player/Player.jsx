@@ -15,6 +15,11 @@ const Player = ({
   showWaveTransition,
   setShowBlueFlash,
   setPlayerVelocity,
+  // Touch input for mobile controls
+  touchMovementKeys,
+  touchAimInput,
+  touchShootInput,
+  touchReloadInput,
 }) => {
   const meshRef = useRef();
   const { camera } = useThree();
@@ -166,12 +171,19 @@ const Player = ({
     const upVector = new THREE.Vector3(0, 1, 0);
 
     // Standard WASD + Space/Shift movement
-    if (keysRef.current.forward) direction.add(forwardVector);
-    if (keysRef.current.backward) direction.add(forwardVector.negate());
-    if (keysRef.current.left) direction.add(rightVector.negate());
-    if (keysRef.current.right) direction.add(rightVector);
-    if (keysRef.current.up) direction.add(upVector);
-    if (keysRef.current.down) direction.add(upVector.negate());
+    const forward = keysRef.current.forward || touchMovementKeys.current?.forward;
+    const backward = keysRef.current.backward || touchMovementKeys.current?.backward;
+    const left = keysRef.current.left || touchMovementKeys.current?.left;
+    const right = keysRef.current.right || touchMovementKeys.current?.right;
+    const up = keysRef.current.up;
+    const down = keysRef.current.down;
+
+    if (forward) direction.add(forwardVector);
+    if (backward) direction.add(forwardVector.negate());
+    if (left) direction.add(rightVector.negate());
+    if (right) direction.add(rightVector);
+    if (up) direction.add(upVector);
+    if (down) direction.add(upVector.negate());
 
     // Phase 8: Diagonal movement (Q = up-left, E = up-right)
     if (keysRef.current.diagUpLeft) {
@@ -226,6 +238,20 @@ const Player = ({
     // Yaw (X key - oscillate left/right)
     if (keysRef.current.yaw) {
       angularVelocityRef.current.yaw = Math.sin(state.clock.elapsedTime * 2) * YAW_ACCELERATION;
+    } else {
+      angularVelocityRef.current.yaw *= ANGULAR_DRAG; // Decay when not active
+    }
+
+    // Touch aim input (right joystick) - only apply when pointer is locked or on touch
+    const touchAim = touchAimInput?.current;
+    if (touchAim && (Math.abs(touchAim.x) > 0.1 || Math.abs(touchAim.y) > 0.1)) {
+      // Apply rotation based on joystick input
+      const aimSpeed = 0.02;
+      angularVelocityRef.current.yaw += touchAim.x * aimSpeed * delta;
+      // Add pitch rotation for vertical aim (clamped)
+      camera.rotation.x += -touchAim.y * aimSpeed * delta;
+      // Clamp camera pitch to prevent flipping
+      camera.rotation.x = Math.max(-Math.PI / 3, Math.min(Math.PI / 3, camera.rotation.x));
     } else {
       angularVelocityRef.current.yaw *= ANGULAR_DRAG; // Decay when not active
     }
