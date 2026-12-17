@@ -15,6 +15,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Fix: Breakout TRY AGAIN button now properly restarts the animation loop for a clean playable round.
 
+- Feature: Asteroid now has full mobile twin-stick controls with orientation UX (landscape playable, portrait shows rotate prompt). Touch controls: left joystick for movement, right joystick for aim, FIRE button with hold-to-auto-fire, RELOAD button. Desktop pointer-lock and keyboard unchanged.
+
 - Refactor: move the canvas drawing helpers out of `app/lib/tank/TankGame.jsx` into `app/lib/tank/tankRenderer.js`; no behavior change.
 - Docs: tick the shipped Memory Match best-score and Dodge Blocks touch-control items in ROADMAP; README no longer says the game tests are pending.
 - Refactor: split `app/utils/audio/SoundManager.js` into modules by sound group (impact, power-up, weapon, celebration, heartbeat); same default export and methods, no behavior change.

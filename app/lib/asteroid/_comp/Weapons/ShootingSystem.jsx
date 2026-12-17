@@ -26,6 +26,8 @@ const ShootingSystem = ({
   targets,
   setTargets,
   rapidFireActive,
+  touchShootInput,
+  touchReloadInput,
 }) => {
   const { camera, scene } = useThree();
   const { playSound } = useSound();
@@ -36,6 +38,11 @@ const ShootingSystem = ({
   const mouseDownRef = useRef(false);
   const autoFireIntervalRef = useRef(null);
   const aaShotCounterRef = useRef(0); // Track alternating shots for AA weapon
+
+  // Touch input refs
+  const touchShootRef = useRef(false);
+  const touchReloadRef = useRef(false);
+  const touchAutoFireIntervalRef = useRef(null);
 
   const generateEffectId = (prefix) => {
     const id = crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
@@ -281,15 +288,73 @@ const ShootingSystem = ({
 
     window.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('mouseup', handleMouseUp);
-    
+
+    // Touch input: handle hold-to-fire
+    const handleTouchFire = () => {
+      touchShootRef.current = true;
+      handleShoot();
+
+      const shouldAutoFire = weapon === 'laser' || rapidFireActive;
+
+      if (shouldAutoFire) {
+        if (touchAutoFireIntervalRef.current) {
+          clearInterval(touchAutoFireIntervalRef.current);
+        }
+
+        let fireRate = FIRE_RATES.LASER_CONTINUOUS;
+        if (rapidFireActive) {
+          fireRate = FIRE_RATES.RAPID_FIRE_POWER_UP;
+        }
+
+        touchAutoFireIntervalRef.current = setInterval(() => {
+          if (touchShootRef.current) {
+            handleShoot();
+          }
+        }, fireRate);
+      }
+    };
+
+    const handleTouchRelease = () => {
+      touchShootRef.current = false;
+      if (touchAutoFireIntervalRef.current) {
+        clearInterval(touchAutoFireIntervalRef.current);
+        touchAutoFireIntervalRef.current = null;
+      }
+    };
+
+    // Watch touchShootInput for changes
+    const touchShootIntervalRef = setInterval(() => {
+      if (touchShootInput && !touchShootRef.current) {
+        handleTouchFire();
+      } else if (!touchShootInput && touchShootRef.current) {
+        handleTouchRelease();
+      }
+    }, 50);
+
+    // Touch reload
+    const touchReloadIntervalRef = setInterval(() => {
+      if (touchReloadInput && !touchReloadRef.current) {
+        touchReloadRef.current = true;
+        // Dispatch a custom event for reload
+        window.dispatchEvent(new CustomEvent('touchReload'));
+      } else if (!touchReloadInput && touchReloadRef.current) {
+        touchReloadRef.current = false;
+      }
+    }, 50);
+
     return () => {
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
       if (autoFireIntervalRef.current) {
         clearInterval(autoFireIntervalRef.current);
       }
+      clearInterval(touchShootIntervalRef);
+      clearInterval(touchReloadIntervalRef);
+      if (touchAutoFireIntervalRef.current) {
+        clearInterval(touchAutoFireIntervalRef.current);
+      }
     };
-  }, [handleShoot, rapidFireActive, weapon, ammo]);
+  }, [handleShoot, rapidFireActive, weapon, ammo, touchShootInput, touchReloadInput]);
 
   return (
     <>
