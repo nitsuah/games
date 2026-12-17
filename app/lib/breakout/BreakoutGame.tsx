@@ -119,6 +119,8 @@ export const BreakoutGame = () => {
     
     // Store timeout IDs for cleanup
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
+    // Store loop function for restart access
+    const loopRef = useRef<((timestamp: number) => void) | null>(null);
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -334,6 +336,7 @@ export const BreakoutGame = () => {
         // Start loop
         state.isRunning = true;
         state.lastTime = performance.now();
+        loopRef.current = loop;
         requestAnimationFrame(loop);
 
         return () => {
@@ -379,21 +382,24 @@ export const BreakoutGame = () => {
         if (state.powerUpSystem) {
             state.powerUpSystem.drops = [];
         }
-        
+
         // Clear any pending timeouts
         if (timeoutRef.current) {
             clearTimeout(timeoutRef.current);
             timeoutRef.current = null;
         }
-        
+
         // Reset paddle width multiplier
         if (state.paddle) {
             state.paddle.widthMultiplier = 1;
         }
 
-        // The game loop is already running in useEffect, just ensure it continues
+        // Restart the animation loop
         state.isRunning = true;
         state.lastTime = performance.now();
+        if (loopRef.current) {
+            requestAnimationFrame(loopRef.current);
+        }
     };
 
     return (
