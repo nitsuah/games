@@ -18,8 +18,8 @@ const Player = ({
   // Touch input for mobile controls
   touchMovementKeys,
   touchAimInput,
-  touchShootInput,
-  touchReloadInput,
+  _touchShootInput,
+  _touchReloadInput,
 }) => {
   const meshRef = useRef();
   const { camera } = useThree();
