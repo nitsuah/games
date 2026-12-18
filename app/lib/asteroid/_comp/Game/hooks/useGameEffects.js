@@ -9,8 +9,8 @@ export function useGameEffects({
   weapon,
   health,
   gameOver,
-  playSound,
-  pauseSound,
+  setShowKillStreak,
+  setShowMuzzleFlash,
 }) {
   // Play combo milestone sounds
   useEffect(() => {
@@ -30,7 +30,7 @@ export function useGameEffects({
       setShowKillStreak(true);
       setTimeout(() => setShowKillStreak(false), 2000);
     }
-  }, [combo]);
+  }, [combo, setShowKillStreak]);
 
   // Muzzle flash effect for high-power weapons
   const prevAmmoRef = useRef(ammo);
@@ -43,7 +43,7 @@ export function useGameEffects({
       }
     }
     prevAmmoRef.current = ammo;
-  }, [ammo, weapon]);
+  }, [ammo, weapon, setShowMuzzleFlash]);
 
   // Low health heartbeat audio
   useEffect(() => {

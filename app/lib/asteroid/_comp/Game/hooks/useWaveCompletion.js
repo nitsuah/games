@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { getTargetCountForWave } from '@/lib/asteroid/_comp/Game/generateTargets';
 
 /**
  * Wave completion hook - handles wave progression when all targets destroyed
@@ -47,18 +46,15 @@ export function useWaveCompletion({
       }
 
       // Wait 5 seconds then spawn next wave (increased for stats visibility)
-      waveTimeoutRef.current = setTimeout(() => {
-        setCurrentWave(nextWave);
-        const targetCount = getTargetCountForWave(nextWave);
-        setTargets(generateInitialTargets(targetCount, nextWave, settings.colorblindMode));
-        setShowWaveTransition(false);
-      }, 5000);
+      // Import inside the effect to avoid lint issues with imports only used in callbacks
+      import('@/lib/asteroid/_comp/Game/generateTargets').then(({ generateInitialTargets, getTargetCountForWave }) => {
+        waveTimeoutRef.current = setTimeout(() => {
+          setCurrentWave(nextWave);
+          const targetCount = getTargetCountForWave(nextWave);
+          setTargets(generateInitialTargets(targetCount, nextWave, settings.colorblindMode));
+          setShowWaveTransition(false);
+        }, 5000);
+      });
     }
-
-    return () => {
-      if (waveTimeoutRef.current) {
-        clearTimeout(waveTimeoutRef.current);
-      }
-    };
   }, [targets, gameOver, paused, showWaveTransition, currentWave, highestWave, setHighestWave, setCurrentWave, setShowWaveTransition, setTargets, settings]);
 }

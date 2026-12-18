@@ -1,6 +1,4 @@
 import { useEffect } from 'react';
-import { useSound } from '@/utils/audio/useSound';
-import { useAudio } from '@/contexts/AudioContext';
 
 /**
  * Game audio hook - handles background music, dynamic music system, and volume settings

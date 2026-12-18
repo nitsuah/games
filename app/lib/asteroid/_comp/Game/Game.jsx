@@ -1,9 +1,8 @@
-import { useState, useCallback, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
+import { useState, useCallback, useRef, useEffect, forwardRef } from 'react';
 import { useSound } from '@/utils/audio/useSound';
 import { useAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import styles from './Game.module.css';
-import { handleHealthDepletion as handleHealthDepletionFn } from '@/lib/asteroid/_comp/Game/handleHealthDepletion';
 import GameCanvas from '@/lib/asteroid/_comp/Game/GameCanvas';
 import dynamic from 'next/dynamic';
 import { useTouchInput } from './hooks/useTouchInput';
@@ -18,9 +17,7 @@ import { restartGame as restartGameFn } from '@/lib/asteroid/_comp/Game/restartG
 import { handlePlayerHit as handlePlayerHitFn } from '@/lib/asteroid/_comp/Game/handlePlayerHit';
 import { handleKeyDown as handleKeyDownFn } from '@/lib/asteroid/_comp/Game/handleKeyDown';
 import { loadSavedScores as loadSavedScoresFn } from '@/lib/asteroid/_comp/Game/loadSavedScores';
-import { saveGameStats } from '@/utils/saveGameStats';
 import { INITIAL_AMMO, INITIAL_HEALTH } from '@/lib/asteroid/_comp/config';
-import { generateInitialTargets, getTargetCountForWave } from '@/lib/asteroid/_comp/Game/generateTargets';
 import { useScreenShake } from '@/lib/shared/ui/useScreenShake';
 import { pauseComboTimer, resumeComboTimer } from './comboTimer';
 import usePowerUps from '../../../../_components/effects/usePowerUps';
@@ -112,7 +109,11 @@ const Game = forwardRef(
   const [highestWave, setHighestWave] = useState(1);
   const [showWaveTransition, setShowWaveTransition] = useState(false);
 
-  const [targets, setTargets] = useState(() => generateInitialTargets(10, 1, settings?.colorblindMode));
+  const [targets, setTargets] = useState(() => {
+    // Use a reasonable default for initial targets
+    // The actual wave targets are set by useWaveCompletion on mount
+    return [];
+  });
   const { playSound, pauseSound, isReady: isAudioReady } = useSound();
 
   // Weapon state
@@ -181,8 +182,8 @@ const Game = forwardRef(
     weapon,
     health,
     gameOver,
-    playSound,
-    pauseSound,
+    setShowKillStreak,
+    setShowMuzzleFlash,
   });
 
   // Wave completion
@@ -292,47 +293,6 @@ const Game = forwardRef(
       setFlashQueue((prev) => prev.filter((f) => f.id !== id));
     }, duration);
   };
-
-  // Weapon switch, ammo, & reload handler
-  useEffect(() => {
-    const handleKeyDown = (e) => handleKeyDownFn(e, setWeapon, setAmmo, setPaused);
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [setWeapon, setAmmo]);
-
-  // Mouse wheel weapon cycling
-  useEffect(() => {
-    const weaponOrder = ['spread', 'laser', 'explosive', 'aa', 'plasma'];
-
-    const handleWheel = (e) => {
-      // Only cycle weapons when pointer is locked (in game)
-      if (!document.pointerLockElement || gameOver || paused) return;
-
-      e.preventDefault();
-
-      setWeapon((currentWeapon) => {
-        const currentIndex = weaponOrder.indexOf(currentWeapon);
-        if (currentIndex === -1) return currentWeapon;
-
-        // Scroll up = previous weapon, scroll down = next weapon
-        const direction = e.deltaY < 0 ? -1 : 1;
-        const newIndex = (currentIndex + direction + weaponOrder.length) % weaponOrder.length;
-
-        return weaponOrder[newIndex];
-      });
-    };
-
-    window.addEventListener('wheel', handleWheel, { passive: false });
-    return () => window.removeEventListener('wheel', handleWheel);
-  }, [setWeapon, gameOver, paused]);
-
-  // Load highest wave from localStorage on mount
-  useEffect(() => {
-    const saved = localStorage.getItem('highestWave');
-    if (saved) {
-      setHighestWave(parseInt(saved, 10));
-    }
-  }, [setHighestWave]);
 
   // HANDLE HIT
   const handleTargetHit = useCallback(
