@@ -85,7 +85,7 @@ const Button = styled.button`
   cursor: pointer;
   margin-top: 20px;
   font-family: 'Courier New', monospace;
-  
+
   &:hover {
     background: #ccc;
   }
@@ -116,7 +116,7 @@ export const BreakoutGame = () => {
         isRunning: false,
         lastTime: 0,
     });
-    
+
     // Store timeout IDs for cleanup
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     // Store loop function for restart access
@@ -353,6 +353,11 @@ export const BreakoutGame = () => {
                 clearTimeout(timeoutRef.current);
                 timeoutRef.current = null;
             }
+            // Cancel any pending animation frame
+            if (frameRef.current) {
+                cancelAnimationFrame(frameRef.current);
+                frameRef.current = null;
+            }
         };
         // Empty dependency array is intentional: this effect sets up the entire game.
         // All state setter functions (setScore, setLives, etc.) are stable from React.
@@ -392,16 +397,17 @@ export const BreakoutGame = () => {
             timeoutRef.current = null;
         }
 
-        // Reset paddle width multiplier
-        if (state.paddle) {
-            state.paddle.widthMultiplier = 1;
-        }
-
         // Cancel any pending animation frame before starting new loop
         if (frameRef.current) {
             cancelAnimationFrame(frameRef.current);
             frameRef.current = null;
         }
+
+        // Reset paddle width multiplier
+        if (state.paddle) {
+            state.paddle.widthMultiplier = 1;
+        }
+
         // Restart the animation loop
         state.isRunning = true;
         state.lastTime = performance.now();
