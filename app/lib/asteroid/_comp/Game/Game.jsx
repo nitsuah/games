@@ -18,6 +18,7 @@ import { handlePlayerHit as handlePlayerHitFn } from '@/lib/asteroid/_comp/Game/
 import { handleKeyDown as handleKeyDownFn } from '@/lib/asteroid/_comp/Game/handleKeyDown';
 import { loadSavedScores as loadSavedScoresFn } from '@/lib/asteroid/_comp/Game/loadSavedScores';
 import { INITIAL_AMMO, INITIAL_HEALTH } from '@/lib/asteroid/_comp/config';
+import { generateInitialTargets } from '@/lib/asteroid/_comp/Game/generateTargets';
 import { useScreenShake } from '@/lib/shared/ui/useScreenShake';
 import { pauseComboTimer, resumeComboTimer } from './comboTimer';
 import usePowerUps from '../../../../_components/effects/usePowerUps';
@@ -109,11 +110,8 @@ const Game = forwardRef(
   const [highestWave, setHighestWave] = useState(1);
   const [showWaveTransition, setShowWaveTransition] = useState(false);
 
-  const [targets, setTargets] = useState(() => {
-    // Use a reasonable default for initial targets
-    // The actual wave targets are set by useWaveCompletion on mount
-    return [];
-  });
+  // Initialize with first wave targets
+  const [targets, setTargets] = useState(() => generateInitialTargets(10, 1, settings?.colorblindMode));
   const { playSound, pauseSound, isReady: isAudioReady } = useSound();
 
   // Weapon state
