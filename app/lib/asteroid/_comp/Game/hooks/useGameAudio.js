@@ -1,19 +1,20 @@
 import { useEffect } from 'react';
+import { useSound } from '@/utils/audio/useSound';
+import { useAudio } from '@/contexts/AudioContext';
 
 /**
  * Game audio hook - handles background music, dynamic music system, and volume settings
  */
 export function useGameAudio({
-  musicEnabled,
   gameOver,
   paused,
   showWaveTransition,
   currentWave,
   settings,
-  playSound,
-  pauseSound,
-  isAudioReady,
 }) {
+  const { soundEnabled: musicEnabled } = useAudio();
+  const { playSound, pauseSound, isReady: isAudioReady } = useSound();
+
   // Dynamic music system - procedural layered audio
   useEffect(() => {
     if (gameOver || !musicEnabled || paused || showWaveTransition) return;
@@ -34,16 +35,16 @@ export function useGameAudio({
         }
       });
     };
-  }, [musicEnabled, gameOver, paused, showWaveTransition, currentWave]);
+  }, [gameOver, paused, showWaveTransition, currentWave]);
 
   // Update music intensity when wave changes
   useEffect(() => {
-    if (!gameOver && musicEnabled && !paused) {
+    if (!gameOver && !paused) {
       import('@/utils/audio/DynamicMusicSystem').then((module) => {
         module.getDynamicMusicSystem().updateWave(currentWave);
       });
     }
-  }, [currentWave, gameOver, musicEnabled, paused]);
+  }, [currentWave, gameOver]);
 
   // Apply volume settings from SettingsContext
   useEffect(() => {
@@ -79,5 +80,5 @@ export function useGameAudio({
         pauseSound('bgm'); // Pause background music when the game ends
       }
     };
-  }, [playSound, pauseSound, gameOver, musicEnabled, isAudioReady]);
+  }, [gameOver, musicEnabled]);
 }
