@@ -127,6 +127,15 @@ const Game = forwardRef(
   // Replace flashes state with a queue of active flashes
   const [flashQueue, setFlashQueue] = useState([]);
 
+  // Flash helper
+  const showFlash = (type, duration = 100) => {
+    const id = `${type}-${Date.now()}-${Math.random()}`;
+    setFlashQueue((prev) => [...prev, { id, type }]);
+    setTimeout(() => {
+      setFlashQueue((prev) => prev.filter((f) => f.id !== id));
+    }, duration);
+  };
+
   // Score popups state
   const [scorePopups, setScorePopups] = useState([]);
 
@@ -282,15 +291,6 @@ const Game = forwardRef(
       setHighestWave(parseInt(saved, 10));
     }
   }, [setHighestWave]);
-
-  // Flash helper
-  const showFlash = (type, duration = 100) => {
-    const id = `${type}-${Date.now()}-${Math.random()}`;
-    setFlashQueue((prev) => [...prev, { id, type }]);
-    setTimeout(() => {
-      setFlashQueue((prev) => prev.filter((f) => f.id !== id));
-    }, duration);
-  };
 
   // HANDLE HIT
   const handleTargetHit = useCallback(
