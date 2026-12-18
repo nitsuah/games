@@ -1,24 +1,33 @@
-import { useState, useCallback, useRef, useEffect, forwardRef, useImperativeHandle } from 'react';
+import { useState, useCallback, useRef, useEffect, forwardRef } from 'react';
 import { useSound } from '@/utils/audio/useSound';
 import { useAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
 import styles from './Game.module.css';
-import { handleHealthDepletion as handleHealthDepletionFn } from '@/lib/asteroid/_comp/Game/handleHealthDepletion';
 import GameCanvas from '@/lib/asteroid/_comp/Game/GameCanvas';
 import dynamic from 'next/dynamic';
-
-// Dynamically import overlays and UI components on the client to keep server bundles small
-const FlashOverlays = dynamic(() => import('@/lib/asteroid/_comp/UI/FlashOverlays'), { ssr: false });
-const GameOverOverlay = dynamic(() => import('@/lib/asteroid/_comp/UI/GameOverOverlay'), { ssr: false });
-const ScoreDisplay = dynamic(() => import('@/lib/asteroid/_comp/UI/ScoreDisplay'), { ssr: false });
-const WeaponDisplay = dynamic(() => import('@/lib/asteroid/_comp/UI/WeaponDisplay'), { ssr: false });
+import { useTouchInput } from './hooks/useTouchInput';
+import { useGameAudio } from './hooks/useGameAudio';
+import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
+import { useGameEffects } from './hooks/useGameEffects';
+import { useWaveCompletion } from './hooks/useWaveCompletion';
+import { usePlayerCollision } from './hooks/usePlayerCollision';
 import { handleTargetHit as handleTargetHitFn } from '@/lib/asteroid/_comp/Game/handleTargetHit';
 import { handleMiss as handleMissFn } from '@/lib/asteroid/_comp/Game/handleMiss';
 import { restartGame as restartGameFn } from '@/lib/asteroid/_comp/Game/restartGame';
 import { handlePlayerHit as handlePlayerHitFn } from '@/lib/asteroid/_comp/Game/handlePlayerHit';
 import { handleKeyDown as handleKeyDownFn } from '@/lib/asteroid/_comp/Game/handleKeyDown';
 import { loadSavedScores as loadSavedScoresFn } from '@/lib/asteroid/_comp/Game/loadSavedScores';
-import { saveGameStats } from '@/utils/saveGameStats';
+import { INITIAL_AMMO, INITIAL_HEALTH } from '@/lib/asteroid/_comp/config';
+import { generateInitialTargets } from '@/lib/asteroid/_comp/Game/generateTargets';
+import { useScreenShake } from '@/lib/shared/ui/useScreenShake';
+import { pauseComboTimer, resumeComboTimer } from './comboTimer';
+import usePowerUps from '../../../../_components/effects/usePowerUps';
+
+// Dynamically import overlays and UI components on the client to keep server bundles small
+const FlashOverlays = dynamic(() => import('@/lib/asteroid/_comp/UI/FlashOverlays'), { ssr: false });
+const GameOverOverlay = dynamic(() => import('@/lib/asteroid/_comp/UI/GameOverOverlay'), { ssr: false });
+const ScoreDisplay = dynamic(() => import('@/lib/asteroid/_comp/UI/ScoreDisplay'), { ssr: false });
+const WeaponDisplay = dynamic(() => import('@/lib/asteroid/_comp/UI/WeaponDisplay'), { ssr: false });
 const DynamicCrosshair = dynamic(() => import('@/lib/asteroid/_comp/UI/DynamicCrosshair'), { ssr: false });
 const PowerUpIndicator = dynamic(() => import('@/lib/asteroid/_comp/UI/PowerUpIndicator'), { ssr: false });
 const HealthBar = dynamic(() => import('@/lib/asteroid/_comp/UI/HealthBar'), { ssr: false });
@@ -36,51 +45,24 @@ const ProximityWarning = dynamic(() => import('@/lib/asteroid/_comp/UI/Proximity
 const KillStreakAnnouncement = dynamic(() => import('@/lib/asteroid/_comp/UI/KillStreakAnnouncement'), { ssr: false });
 const SettingsMenu = dynamic(() => import('@/lib/asteroid/_comp/UI/SettingsMenu'), { ssr: false });
 import { GameControls } from '@/_components/shared/GameControls';
-import usePowerUps from '../../../../_components/effects/usePowerUps';
-import { INITIAL_AMMO, INITIAL_HEALTH } from '@/lib/asteroid/_comp/config';
-import { generateInitialTargets, getTargetCountForWave } from '@/lib/asteroid/_comp/Game/generateTargets';
-import { useScreenShake } from '@/lib/shared/ui/useScreenShake';
-import { pauseComboTimer, resumeComboTimer } from './comboTimer';
 
-/**
- * @typedef {Object} TouchInput
- * @property {(keys: { forward: boolean; backward: boolean; left: boolean; right: boolean }) => void} setMovementKeys
- * @property {(x: number, y: number) => void} setAimInput
- * @property {(held: boolean) => void} setShootInput
- * @property {(held: boolean) => void} setReloadInput
- */
-
-/**
- * @type {React.ForwardRefExoticComponent<{ onHit: () => void; onMiss: () => void } & TouchInput & React.RefAttributes<HTMLDivElement>>}
- */
 const Game = forwardRef(
   (props, ref) => {
   const { onHit, onMiss } = props;
 
-  // Touch input state
-  const touchMovementKeysRef = useRef({ forward: false, backward: false, left: false, right: false });
-  const touchAimInputRef = useRef({ x: 0, y: 0 });
-  const touchShootRef = useRef(false);
-  const touchReloadRef = useRef(false);
+  // Touch input state - exposed via forwardRef
+  const {
+    touchMovementKeysRef,
+    touchAimInputRef,
+    touchShootRef,
+    touchReloadRef,
+  } = useTouchInput(ref);
 
-  // Expose touch control methods to parent
-  useImperativeHandle(ref, () => ({
-    setMovementKeys: (keys) => {
-      touchMovementKeysRef.current = keys;
-    },
-    setAimInput: (x, y) => {
-      touchAimInputRef.current = { x, y };
-    },
-    setShootInput: (held) => {
-      touchShootRef.current = held;
-    },
-    setReloadInput: (held) => {
-      touchReloadRef.current = held;
-    },
-  }));
   const { musicEnabled } = useAudio();
   const { settings } = useSettings();
   const [shakeStyle, triggerShake] = useScreenShake(settings.reduceMotion);
+
+  // Core game state
   const [score, setScore] = useState(0);
   const [hits, setHits] = useState(0);
   const [misses, setMisses] = useState(0);
@@ -121,13 +103,14 @@ const Game = forwardRef(
       // ignore
     }
     return 'high'
-  })
-  
+  });
+
   // Wave system state
   const [currentWave, setCurrentWave] = useState(1);
   const [highestWave, setHighestWave] = useState(1);
   const [showWaveTransition, setShowWaveTransition] = useState(false);
-  
+
+  // Initialize with first wave targets
   const [targets, setTargets] = useState(() => generateInitialTargets(10, 1, settings?.colorblindMode));
   const { playSound, pauseSound, isReady: isAudioReady } = useSound();
 
@@ -144,7 +127,7 @@ const Game = forwardRef(
   // Replace flashes state with a queue of active flashes
   const [flashQueue, setFlashQueue] = useState([]);
 
-  // Helper to show a flash by type, supporting stacking/sequencing
+  // Flash helper
   const showFlash = (type, duration = 100) => {
     const id = `${type}-${Date.now()}-${Math.random()}`;
     setFlashQueue((prev) => [...prev, { id, type }]);
@@ -162,7 +145,6 @@ const Game = forwardRef(
   const [showMuzzleFlash, setShowMuzzleFlash] = useState(false);
   const [showKillStreak, setShowKillStreak] = useState(false);
 
-
   // Power-up and flash overlay state/logic
   const {
     shieldActive,
@@ -177,6 +159,97 @@ const Game = forwardRef(
     setSpeedBoostActive,
     handlePowerUpCollect,
   } = usePowerUps(setHealth, setTargets, showFlash, setAmmo);
+
+  // Game audio
+  useGameAudio({
+    musicEnabled,
+    gameOver,
+    paused,
+    showWaveTransition,
+    currentWave,
+    settings,
+    playSound,
+    pauseSound,
+    isAudioReady,
+  });
+
+  // Keyboard shortcuts
+  useKeyboardShortcuts({
+    setTrailQuality,
+    paused,
+    gameOver,
+    showSettings,
+    setShowSettings,
+  });
+
+  // Game effects (combo milestones, kill streaks, muzzle flash, heartbeat)
+  useGameEffects({
+    combo,
+    ammo,
+    weapon,
+    health,
+    gameOver,
+    setShowKillStreak,
+    setShowMuzzleFlash,
+  });
+
+  // Wave completion
+  useWaveCompletion({
+    gameOver,
+    paused,
+    showWaveTransition,
+    targets,
+    currentWave,
+    highestWave,
+    setHighestWave,
+    setCurrentWave,
+    setShowWaveTransition,
+    setTargets,
+    settings,
+  });
+
+  // Player collision
+  usePlayerCollision({
+    gameOver,
+    health,
+    shieldActive,
+    invincibilityActive,
+    setHealth,
+    setGameOver,
+    pauseSound,
+    playSound,
+    showFlash,
+    setShieldActive,
+  });
+
+  // Load saved scores
+  useEffect(() => {
+    loadSavedScoresFn({ setHighScore, setBestAccuracy });
+  }, [setHighScore, setBestAccuracy]);
+
+  // Apply volume settings from SettingsContext
+  useEffect(() => {
+    // Apply music volume to DynamicMusicSystem
+    import('@/utils/audio/DynamicMusicSystem').then((module) => {
+      const musicSystem = module.getDynamicMusicSystem();
+      const musicVolume = settings.masterVolume * settings.musicVolume;
+      musicSystem.setVolume(musicVolume);
+    });
+
+    // Apply SFX volume to SoundManager
+    import('@/utils/audio/SoundManager').then((module) => {
+      const soundManager = module.default;
+      const sfxVolume = settings.masterVolume * settings.sfxVolume;
+      soundManager.setSfxVolume(sfxVolume);
+    });
+  }, [settings.masterVolume, settings.musicVolume, settings.sfxVolume]);
+
+  // Apply high contrast mode
+  useEffect(() => {
+    import('@/utils/highContrastMode').then((module) => {
+      module.applyHighContrastMode(settings.highContrast);
+    });
+  }, [settings.highContrast]);
 
   // Weapon switch, ammo, & reload handler
   useEffect(() => {
@@ -211,182 +284,13 @@ const Game = forwardRef(
     return () => window.removeEventListener('wheel', handleWheel);
   }, [setWeapon, gameOver, paused]);
 
-  // Keyboard shortcut: press 't' to cycle trail quality Off -> Low -> High
+  // Load highest wave from localStorage on mount
   useEffect(() => {
-    const cycle = (q) => (q === 'off' ? 'low' : q === 'low' ? 'high' : 'off');
-    const onKey = (e) => {
-      // ignore when typing in inputs
-      const active = document.activeElement;
-      if (active && (active.tagName === 'INPUT' || active.tagName === 'TEXTAREA')) return;
-      if (e.key && e.key.toLowerCase() === 't') {
-        setTrailQuality((prev) => {
-          const next = cycle(prev);
-          try { localStorage.setItem('trailQuality', next) } catch { /* ignore */ }
-          return next;
-        });
-      }
-      // Open settings with 'O' key (when not paused/game over)
-      if (e.key && e.key.toLowerCase() === 'o' && !paused && !gameOver) {
-        setShowSettings(true);
-      }
-      // Close settings with 'Escape' key
-      if (e.key === 'Escape' && showSettings) {
-        setShowSettings(false);
-      }
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [setTrailQuality, paused, gameOver, showSettings]);
-
-  // Load saved scores
-  useEffect(() => {
-    loadSavedScoresFn({ setHighScore, setBestAccuracy });
-  }, [setHighScore, setBestAccuracy]);
-
-  // Score is now updated incrementally in handleTargetHit, no need for recalculation effect
-
-  // Dynamic music system - procedural layered audio
-  useEffect(() => {
-    if (gameOver || !musicEnabled || paused || showWaveTransition) return;
-    
-    import('@/utils/audio/DynamicMusicSystem').then((module) => {
-      const musicSystem = module.getDynamicMusicSystem();
-      
-      if (!musicSystem.isPlaying) {
-        musicSystem.start(currentWave);
-      }
-    });
-    
-    // Cleanup on unmount or game over
-    return () => {
-      import('@/utils/audio/DynamicMusicSystem').then((module) => {
-        if (gameOver) {
-          module.getDynamicMusicSystem().stop();
-        }
-      });
-    };
-  }, [musicEnabled, gameOver, paused, showWaveTransition, currentWave]);
-
-  // Update music intensity when wave changes
-  useEffect(() => {
-    if (!gameOver && musicEnabled && !paused) {
-      import('@/utils/audio/DynamicMusicSystem').then((module) => {
-        module.getDynamicMusicSystem().updateWave(currentWave);
-      });
+    const saved = localStorage.getItem('highestWave');
+    if (saved) {
+      setHighestWave(parseInt(saved, 10));
     }
-  }, [currentWave, gameOver, musicEnabled, paused]);
-
-  // Apply volume settings from SettingsContext
-  useEffect(() => {
-    // Apply music volume to DynamicMusicSystem
-    import('@/utils/audio/DynamicMusicSystem').then((module) => {
-      const musicSystem = module.getDynamicMusicSystem();
-      const musicVolume = settings.masterVolume * settings.musicVolume;
-      musicSystem.setVolume(musicVolume);
-    });
-
-    // Apply SFX volume to SoundManager
-    import('@/utils/audio/SoundManager').then((module) => {
-      const soundManager = module.default;
-      const sfxVolume = settings.masterVolume * settings.sfxVolume;
-      soundManager.setSfxVolume(sfxVolume);
-    });
-  }, [settings.masterVolume, settings.musicVolume, settings.sfxVolume]);
-
-  // Apply high contrast mode
-  useEffect(() => {
-    import('@/utils/highContrastMode').then((module) => {
-      module.applyHighContrastMode(settings.highContrast);
-    });
-  }, [settings.highContrast]);
-
-  // Play background music on mount and control based on musicEnabled
-  useEffect(() => {
-    if (!isAudioReady) {
-      return;
-    }
-
-    if (!gameOver && musicEnabled) {
-      playSound('bgm').catch((err) => console.error('Failed to play bgm:', err));
-    } else if (!musicEnabled) {
-      pauseSound('bgm');
-    }
-
-    return () => {
-      if (gameOver) {
-        pauseSound('bgm'); // Pause background music when the game ends
-      }
-    };
-  }, [playSound, pauseSound, gameOver, musicEnabled, isAudioReady]);
-
-  // Handle player state
-  useEffect(() => {
-    const handleCollision = () => {
-      if (process.env.NODE_ENV === 'development') {
-        console.log('[Game] playerCollision event received');
-      }
-      if (gameOver) {
-        if (process.env.NODE_ENV === 'development') {
-          console.log('Game is over. Skipping collision handling.');
-        }
-        return;
-      }
-
-      if (health > 0) {
-        if (process.env.NODE_ENV === 'development') {
-          console.log('Calling handleHealthDepletionFn...');
-          console.log(`shieldActive: ${shieldActive}, invincibilityActive: ${invincibilityActive}`);
-        }
-
-        handleHealthDepletionFn({
-          health,
-          setHealth,
-          setGameOver,
-          pauseSound,
-          playSound,
-          showFlash,
-          invincibilityActive,
-          shieldActive,
-          setShieldActive,
-        });
-      } else {
-        if (process.env.NODE_ENV === 'development') {
-          console.log('Health is already zero or game is over. Skipping handleHealthDepletionFn.');
-        }
-      }
-    };
-
-    window.addEventListener('playerCollision', handleCollision);
-
-    return () => {
-      window.removeEventListener('playerCollision', handleCollision);
-    };
-  }, [
-    gameOver,
-    shieldActive,
-    invincibilityActive,
-    health,
-    setHealth,
-    setGameOver,
-    pauseSound,
-    playSound,
-    showFlash,
-    setShieldActive,
-  ]);
-
-  useEffect(() => {
-    const handleShoot = () => {
-      if (process.env.NODE_ENV === 'development') {
-        console.log('Shooting disabled because the game is over.');
-      }
-    };
-
-    if (gameOver) {
-      window.removeEventListener('keydown', handleKeyDownFn);
-      window.removeEventListener('keyup', handleKeyDownFn);
-      window.removeEventListener('mousedown', handleShoot); // Disable shooting
-    }
-  }, [gameOver]);
+  }, [setHighestWave]);
 
   // HANDLE HIT
   const handleTargetHit = useCallback(
@@ -408,7 +312,7 @@ const Game = forwardRef(
         comboRemainingRef,
         setScorePopups, // Add score popup creation
       });
-      
+
       // Trigger crosshair hit flash
       setCrosshairHitFlash(true);
       setTimeout(() => setCrosshairHitFlash(false), 200);
@@ -434,47 +338,6 @@ const Game = forwardRef(
       }),
     [setMisses, onMiss, setCombo, setComboMultiplier, comboTimerRef]
   );
-
-  // Wave completion - spawn next wave when all targets destroyed
-  useEffect(() => {
-    if (gameOver || paused || showWaveTransition) return;
-
-    const activeTargets = targets.filter((t) => !t.isHit);
-    
-    // When all targets destroyed, start next wave (but not on initial render when targets is empty)
-    if (activeTargets.length === 0 && currentWave >= 1) {
-      if (process.env.NODE_ENV === 'development') {
-        console.log(`Wave ${currentWave} complete! Starting wave ${currentWave + 1}`);
-      }
-      
-      // Show wave transition
-      setShowWaveTransition(true);
-      
-      // Update highest wave if needed
-      const nextWave = currentWave + 1;
-      if (nextWave > highestWave) {
-        setHighestWave(nextWave);
-        // Save to localStorage
-        localStorage.setItem('highestWave', nextWave.toString());
-      }
-      
-      // Wait 5 seconds then spawn next wave (increased for stats visibility)
-      setTimeout(() => {
-        setCurrentWave(nextWave);
-        const targetCount = getTargetCountForWave(nextWave);
-        setTargets(generateInitialTargets(targetCount, nextWave, settings.colorblindMode));
-        setShowWaveTransition(false);
-      }, 5000);
-    }
-  }, [targets, gameOver, paused, showWaveTransition, currentWave, highestWave, setHighestWave, setCurrentWave, setShowWaveTransition, setTargets]);
-
-  // Load highest wave from localStorage on mount
-  useEffect(() => {
-    const saved = localStorage.getItem('highestWave');
-    if (saved) {
-      setHighestWave(parseInt(saved, 10));
-    }
-  }, [setHighestWave]);
 
   // HANDLE RESTART
   const restartGame = () =>
@@ -524,82 +387,7 @@ const Game = forwardRef(
     [setHealth, showFlash, playSound, triggerShake, shieldActive, setShieldActive, invincibilityActive]
   );
 
-  // Play combo milestone sounds
-  useEffect(() => {
-    // Play sound at milestones: 5, 10, 15, 20, etc.
-    if (combo > 0 && combo % 5 === 0) {
-      // Dynamic import to ensure soundManager is available
-      import('@/utils/audio/SoundManager').then((module) => {
-        const soundManager = module.default;
-        soundManager.playComboMilestone(combo);
-      });
-    }
-  }, [combo]);
-
-  // Show kill streak announcements at major milestones
-  useEffect(() => {
-    if (combo >= 10 && combo % 5 === 0) {
-      setShowKillStreak(true);
-      setTimeout(() => setShowKillStreak(false), 2000);
-    }
-  }, [combo]);
-
-  // Muzzle flash effect for high-power weapons
-  const prevAmmoRef = useRef(ammo);
-  useEffect(() => {
-    // Trigger flash when firing explosive, plasma, or AA (high power weapons)
-    if (['explosive', 'plasma', 'aa'].includes(weapon)) {
-      if (ammo[weapon] < prevAmmoRef.current[weapon]) {
-        setShowMuzzleFlash(true);
-        setTimeout(() => setShowMuzzleFlash(false), 100);
-      }
-    }
-    prevAmmoRef.current = ammo;
-  }, [ammo, weapon]);
-
-  // Low health heartbeat audio
-  useEffect(() => {
-    import('@/utils/audio/SoundManager').then((module) => {
-      const soundManager = module.default;
-      soundManager.updateHeartbeat(health);
-    });
-    
-    // Cleanup: stop heartbeat when component unmounts or game ends
-    return () => {
-      import('@/utils/audio/SoundManager').then((module) => {
-        module.default.stopHeartbeat();
-      });
-    };
-  }, [health, gameOver]);
-
-  // Check for game over when health reaches 0
-  useEffect(() => {
-    if (health <= 0 && !gameOver) {
-      if (process.env.NODE_ENV === 'development') {
-        console.log('Health depleted - triggering game over');
-        console.log('Current score:', score, 'Hits:', hits, 'Misses:', misses);
-      }
-      setGameOver(true);
-      pauseSound('bgm');
-      playSound('gameOver');
-      document.exitPointerLock();
-      
-      // Save high score and accuracy using utility function
-      saveGameStats({
-        score,
-        hits,
-        misses,
-        highScore,
-        bestAccuracy,
-        setHighScore,
-        setBestAccuracy,
-        setIsNewHighScore,
-      });
-    }
-  }, [health, gameOver, setGameOver, pauseSound, playSound, score, highScore, setHighScore, setIsNewHighScore, hits, misses, bestAccuracy, setBestAccuracy]);
-
-  // Removed handleGameOver effect - wave transitions handle target completion now
-  // Game only ends when health reaches 0
+  // Game effects hook already handles combo milestones, kill streaks, muzzle flash, heartbeat
 
   return (
     <div className={styles.gameContainer} style={shakeStyle}>
@@ -651,14 +439,14 @@ const Game = forwardRef(
         touchReloadInputRef={touchReloadRef}
       />
       {/* HUD Layout - Organized in 4 corners */}
-      
+
       {/* TOP LEFT - FPS */}
       {process.env.NODE_ENV === 'development' && (
         <div style={{ position: 'fixed', top: 16, left: 16, zIndex: 500 }}>
           <FPSCounter />
         </div>
       )}
-      
+
       {/* TOP RIGHT - Wave, Score & Combo */}
       <div style={{ position: 'fixed', top: 16, right: 16, zIndex: 500, display: 'flex', flexDirection: 'column', gap: '12px', alignItems: 'flex-end' }}>
         <WaveIndicator wave={currentWave} showTransition={showWaveTransition} highestWave={highestWave} />
@@ -667,7 +455,7 @@ const Game = forwardRef(
           <ComboDisplay combo={combo} multiplier={comboMultiplier} />
         </div>
       </div>
-      
+
       {/* RIGHT SIDE - Power-ups */}
       <div style={{ position: 'fixed', top: '200px', right: 16, zIndex: 500 }}>
         <PowerUpIndicator
@@ -678,7 +466,7 @@ const Game = forwardRef(
           speedBoostActive={speedBoostActive}
         />
       </div>
-      
+
       {/* BOTTOM RIGHT - Health, Weapon & Ammo */}
       <div style={{ position: 'fixed', bottom: 16, right: 16, zIndex: 500, display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'flex-end' }}>
         <HealthBar health={health} maxHealth={INITIAL_HEALTH} />
@@ -705,16 +493,16 @@ const Game = forwardRef(
           ⚙️
         </button>
       )}
-      
+
       {/* Dynamic Crosshair - replaces ShotReticle */}
       {!gameOver && !paused && (
-        <DynamicCrosshair 
-          weapon={weapon} 
-          velocity={playerVelocity} 
-          onHit={crosshairHitFlash} 
+        <DynamicCrosshair
+          weapon={weapon}
+          velocity={playerVelocity}
+          onHit={crosshairHitFlash}
         />
       )}
-      
+
       {gameOver && (
         <GameOverOverlay
           score={score}
@@ -728,7 +516,7 @@ const Game = forwardRef(
         />
       )}
       {showWaveTransition && !gameOver && (
-        <WaveTransition 
+        <WaveTransition
           wave={currentWave}
           score={score}
           highScore={highScore}
@@ -737,7 +525,7 @@ const Game = forwardRef(
         />
       )}
       {paused && !gameOver && (
-        <PauseMenu 
+        <PauseMenu
           onResume={() => setPaused(false)}
           onRestart={() => {
             // Reset all game state using shared restart logic
@@ -796,6 +584,6 @@ const Game = forwardRef(
       )}
     </div>
   );
-})
+});
 
 export default Game;
