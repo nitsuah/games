@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - CI: bump the Playwright container image to v1.66.0 in the journeys and live-crawl workflows to match the pinned `@playwright/test` 1.66.0 (browser revision mismatch broke the nightly run).
 
-- Fix: Breakout TRY AGAIN button now properly restarts the animation loop for a clean playable round by cancelling the pending animation frame before starting a new one.
+- Fix: Breakout TRY AGAIN button now properly restarts the animation loop for a clean playable round by cancelling the pending animation frame before starting a new one and cancelling frames in effect cleanup.
 
 - Feature: Asteroid now has full mobile twin-stick controls with orientation UX (landscape playable, portrait shows rotate prompt). Touch controls: left joystick for movement, right joystick for aim, FIRE button with hold-to-auto-fire, RELOAD button. Desktop pointer-lock and keyboard unchanged.
 
