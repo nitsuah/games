@@ -17,8 +17,9 @@ import { restartGame as restartGameFn } from '@/lib/asteroid/_comp/Game/restartG
 import { handlePlayerHit as handlePlayerHitFn } from '@/lib/asteroid/_comp/Game/handlePlayerHit';
 import { handleKeyDown as handleKeyDownFn } from '@/lib/asteroid/_comp/Game/handleKeyDown';
 import { loadSavedScores as loadSavedScoresFn } from '@/lib/asteroid/_comp/Game/loadSavedScores';
+import { saveGameStats } from '@/utils/saveGameStats';
 import { INITIAL_AMMO, INITIAL_HEALTH } from '@/lib/asteroid/_comp/config';
-import { generateInitialTargets } from '@/lib/asteroid/_comp/Game/generateTargets';
+import { generateInitialTargets, getTargetCountForWave } from '@/lib/asteroid/_comp/Game/generateTargets';
 import { useScreenShake } from '@/lib/shared/ui/useScreenShake';
 import { pauseComboTimer, resumeComboTimer } from './comboTimer';
 import usePowerUps from '../../../../_components/effects/usePowerUps';
@@ -58,9 +59,17 @@ const Game = forwardRef(
     touchReloadRef,
   } = useTouchInput(ref);
 
-  const { musicEnabled } = useAudio();
   const { settings } = useSettings();
   const [shakeStyle, triggerShake] = useScreenShake(settings.reduceMotion);
+
+  // Flash helper - must be defined before usePowerUps and hooks that reference it
+  const showFlash = (type, duration = 100) => {
+    const id = `${type}-${Date.now()}-${Math.random()}`;
+    setFlashQueue((prev) => [...prev, { id, type }]);
+    setTimeout(() => {
+      setFlashQueue((prev) => prev.filter((f) => f.id !== id));
+    }, duration);
+  };
 
   // Core game state
   const [score, setScore] = useState(0);
@@ -126,15 +135,6 @@ const Game = forwardRef(
 
   // Replace flashes state with a queue of active flashes
   const [flashQueue, setFlashQueue] = useState([]);
-
-  // Flash helper
-  const showFlash = (type, duration = 100) => {
-    const id = `${type}-${Date.now()}-${Math.random()}`;
-    setFlashQueue((prev) => [...prev, { id, type }]);
-    setTimeout(() => {
-      setFlashQueue((prev) => prev.filter((f) => f.id !== id));
-    }, duration);
-  };
 
   // Score popups state
   const [scorePopups, setScorePopups] = useState([]);
