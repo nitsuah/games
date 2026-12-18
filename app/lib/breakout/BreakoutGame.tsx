@@ -85,7 +85,7 @@ const Button = styled.button`
   cursor: pointer;
   margin-top: 20px;
   font-family: 'Courier New', monospace;
-  
+
   &:hover {
     background: #ccc;
   }
@@ -116,11 +116,13 @@ export const BreakoutGame = () => {
         isRunning: false,
         lastTime: 0,
     });
-    
+
     // Store timeout IDs for cleanup
     const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     // Store loop function for restart access
     const loopRef = useRef<((timestamp: number) => void) | null>(null);
+    // Store current animation frame ID for cancellation
+    const frameRef = useRef<number | null>(null);
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -185,7 +187,7 @@ export const BreakoutGame = () => {
         const loop = (timestamp: number) => {
             if (!state.isRunning) return;
             // Keep the loop alive while paused so resuming actually continues the game
-            if (pausedRef.current) { state.lastTime = timestamp; requestAnimationFrame(loop); return; }
+            if (pausedRef.current) { state.lastTime = timestamp; frameRef.current = requestAnimationFrame(loop); return; }
 
             const dt = (timestamp - state.lastTime) / 1000;
             state.lastTime = timestamp;
@@ -330,14 +332,15 @@ export const BreakoutGame = () => {
                 state.brickGrid.draw(ctx);
             }
 
-            requestAnimationFrame(loop);
+            const frameId = requestAnimationFrame(loop);
+            frameRef.current = frameId;
         };
 
         // Start loop
         state.isRunning = true;
         state.lastTime = performance.now();
         loopRef.current = loop;
-        requestAnimationFrame(loop);
+        frameRef.current = requestAnimationFrame(loop);
 
         return () => {
             state.isRunning = false;
@@ -349,6 +352,11 @@ export const BreakoutGame = () => {
             if (timeoutRef.current) {
                 clearTimeout(timeoutRef.current);
                 timeoutRef.current = null;
+            }
+            // Cancel any pending animation frame
+            if (frameRef.current) {
+                cancelAnimationFrame(frameRef.current);
+                frameRef.current = null;
             }
         };
         // Empty dependency array is intentional: this effect sets up the entire game.
@@ -389,6 +397,12 @@ export const BreakoutGame = () => {
             timeoutRef.current = null;
         }
 
+        // Cancel any pending animation frame before starting new loop
+        if (frameRef.current) {
+            cancelAnimationFrame(frameRef.current);
+            frameRef.current = null;
+        }
+
         // Reset paddle width multiplier
         if (state.paddle) {
             state.paddle.widthMultiplier = 1;
@@ -398,7 +412,7 @@ export const BreakoutGame = () => {
         state.isRunning = true;
         state.lastTime = performance.now();
         if (loopRef.current) {
-            requestAnimationFrame(loopRef.current);
+            frameRef.current = requestAnimationFrame(loopRef.current);
         }
     };
 
