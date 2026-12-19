@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 - Fix: Flappy Bird tap-to-flap now works on mobile by adding pointer event handlers to the canvas, preventing duplicate compatibility mouse events, and adding touch-action: none (#474).
+- Fix: Pong serve direction now correctly goes toward the side that conceded a point (player serves to AI, AI serves to player) (#475).
 - Refactor: split `app/tests/asteroid/_comp/Game/handleTargetHit.test.js` (664 lines) into `handleTargetHit-combo.test.js`, `handleTargetHit-fragments.test.js`, `handleTargetHit-alive-time.test.js`, and `handleTargetHit-popups.test.js` to resolve repo-health LoC limit (#485).
 - Refactor: split `app/_components/home/ArcadeLayout.tsx` (661 lines) into `ArcadeStyles.tsx` (styled components) and `useArcadeClickSound.ts` (hook) to resolve repo-health LoC limit (#485).
 
