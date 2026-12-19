@@ -61,7 +61,7 @@ const MemoryMatch = () => {
             marginTop: 44,
             background: '#23293a',
             width: '100%',
-            height: 520,
+            height: '80vh',
             opacity: paused ? 0.35 : 1,
           }}
         />
