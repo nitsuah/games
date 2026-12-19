@@ -44,19 +44,23 @@ h1 {
   font-size: 2rem;
   letter-spacing: 1px;
 }
+
+/* Responsive canvas - default fixed size for desktop */
 canvas {
   background: #111;
   border-radius: 8px;
   box-shadow: 0 2px 8px #0006;
   margin-bottom: 16px;
-  width: 100%;
-  max-width: 600px;
-  aspect-ratio: 4/3;
+  width: 320px;
+  height: 480px;
+  aspect-ratio: 2 / 3;
 }
+
 .controls {
   display: flex;
   gap: 12px;
   margin-bottom: 16px;
+  justify-content: center;
 }
 #move-left, #move-right {
   min-width: 48px;
@@ -120,8 +124,87 @@ html.embedded .container { margin: 0; padding: 8px; box-shadow: none; }
 html.embedded .game-panel { aspect-ratio: auto; border: 0; }
 html.embedded h1,
 html.embedded .how-to-play { display: none; }
-/* As wide as fits both the frame and its height. */
-html.embedded canvas { width: min(100%, 320px, calc((100vh - 90px) * 2 / 3)); height: auto; aspect-ratio: 2 / 3; }
+/* Responsive canvas - scales to available viewport in both orientations */
+html.embedded canvas {
+  width: min(100%, 320px, calc((100vh - 90px) * 2 / 3));
+  height: auto;
+  aspect-ratio: 2 / 3;
+}
 html.embedded .container,
 html.embedded .game-side-layout { width: 100%; box-sizing: border-box; }
 html.embedded .controls { margin-bottom: 0; }
+
+/* Ensure controls are visible and sized properly in both orientations */
+html.embedded .controls {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  margin-top: 8px;
+}
+html.embedded #move-left,
+html.embedded #move-right {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 8px 12px;
+  font-size: 1rem;
+  font-weight: bold;
+  background: #00ffff;
+  color: #23293a;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+/* Portrait mobile: stack controls below canvas */
+@media (max-width: 480px) and (orientation: portrait) {
+  html.embedded canvas {
+    width: min(100%, calc(100vh - 140px));
+    max-width: 100%;
+  }
+  html.embedded .controls {
+    flex-wrap: wrap;
+  }
+}
+
+/* Landscape mobile: controls beside or below canvas */
+@media (max-width: 900px) and (orientation: landscape) {
+  html.embedded canvas {
+    width: min(100%, calc((100vh - 40px) * 2 / 3));
+    max-width: 100%;
+  }
+}
+
+/* ===== Standalone page responsive styles ===== */
+
+/* Portrait mobile: canvas scales to viewport height */
+@media (max-width: 480px) and (orientation: portrait) {
+  canvas {
+    width: min(100%, calc(100vh - 140px));
+    height: auto;
+    aspect-ratio: 2 / 3;
+    max-width: 100%;
+  }
+  .controls {
+    flex-wrap: wrap;
+  }
+}
+
+/* Landscape mobile: canvas scales to viewport height */
+@media (max-width: 900px) and (orientation: landscape) {
+  canvas {
+    width: min(100%, calc((100vh - 40px) * 2 / 3));
+    height: auto;
+    aspect-ratio: 2 / 3;
+    max-width: 100%;
+  }
+}
+
+/* Desktop: keep max width constraint */
+@media (min-width: 901px) {
+  canvas {
+    width: min(320px, 100%);
+    height: auto;
+    aspect-ratio: 2 / 3;
+  }
+}

@@ -8,6 +8,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+- Fix: Flappy Bird tap-to-flap now works on mobile by adding pointer event handlers to the canvas, preventing duplicate compatibility mouse events, and adding touch-action: none (#474).
 - Refactor: split `app/tests/asteroid/_comp/Game/handleTargetHit.test.js` (664 lines) into `handleTargetHit-combo.test.js`, `handleTargetHit-fragments.test.js`, `handleTargetHit-alive-time.test.js`, and `handleTargetHit-popups.test.js` to resolve repo-health LoC limit (#485).
 - Refactor: split `app/_components/home/ArcadeLayout.tsx` (661 lines) into `ArcadeStyles.tsx` (styled components) and `useArcadeClickSound.ts` (hook) to resolve repo-health LoC limit (#485).
 
