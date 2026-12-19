@@ -95,7 +95,7 @@ _History: 61.09% / 59.13% / 80.99% / 62.55% at the 2026-09-24 PMO audit, before 
 | Firefox 120+         | ✅      | ✅     |
 | Safari 17+           | ✅      | ⚠️     |
 | Edge 120+            | ✅      | ✅     |
-| Mobile Safari        | ⚠️      | ⚠️     |
+| Mobile Safari        | ✅      | ✅     |
 | Mobile Chrome        | ⚠️      | ⚠️     |
 
 **Legend**: ✅ Full Support | ⚠️ Partial/Untested | ❌ Not Supported
