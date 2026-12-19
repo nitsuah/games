@@ -236,7 +236,8 @@ export const PongGame = ({ paused = false }: { paused?: boolean }) => {
                     }
                     return newScore;
                 });
-                state.ball = { x: 400, y: 300, vx: 300, vy: 200, radius: 8 };
+                // Player scored (ball passed AI on left) -> serve toward AI (left)
+                state.ball = { x: 400, y: 300, vx: -300, vy: 200, radius: 8 };
             }
 
             if (state.ball.x > canvas.width) {
@@ -250,7 +251,8 @@ export const PongGame = ({ paused = false }: { paused?: boolean }) => {
                     }
                     return newScore;
                 });
-                state.ball = { x: 400, y: 300, vx: -300, vy: 200, radius: 8 };
+                // AI scored (ball passed player on right) -> serve toward player (right)
+                state.ball = { x: 400, y: 300, vx: 300, vy: 200, radius: 8 };
             }
 
             // Draw
