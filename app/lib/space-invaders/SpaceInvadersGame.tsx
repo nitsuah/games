@@ -15,7 +15,7 @@ import { ShootButton } from '@/_components/shared/gamepad/ShootButton';
 
 const GameContainer = styled.div`
   position: relative;
-  width: 100vw;
+  width: 100%;
   max-width: 700px;
   aspect-ratio: 4/3;
   background: #000;
@@ -23,6 +23,7 @@ const GameContainer = styled.div`
   margin: 0 auto;
   overflow: hidden;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   box-sizing: border-box;
@@ -30,21 +31,56 @@ const GameContainer = styled.div`
   @media (max-width: 600px) {
     border-width: 2px;
   }
+
+  /* Portrait mobile: controls overlay on bottom of game area */
+  @media (max-width: 600px) and (orientation: portrait) {
+    padding-bottom: 80px; /* space for overlaid controls */
+  }
 `;
 
-/* On-screen controls sit under the board so they never cover the game. */
-const TouchRow = styled.div`
-  position: relative;
-  width: 100%;
-  max-width: 700px;
-  height: 150px;
-  margin: 0 auto;
-
-  > div { left: 16px; bottom: 12px; }
-  > button { right: 16px; bottom: 32px; }
+/* On-screen controls - responsive layout for mobile */
+const TouchControls = styled.div`
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 16px 12px;
+  pointer-events: none;
+  box-sizing: border-box;
+  z-index: 10;
 
   @media (hover: hover) and (pointer: fine) {
     display: none;
+  }
+
+  /* Portrait: controls overlaid at bottom of game area */
+  @media (max-width: 600px) and (orientation: portrait) {
+    position: absolute;
+    bottom: 0;
+    padding-bottom: max(12px, env(safe-area-inset-bottom));
+  }
+
+  /* Landscape mobile: controls beside canvas */
+  @media (max-width: 900px) and (orientation: landscape) {
+    position: relative;
+    width: auto;
+    max-width: none;
+    height: 100%;
+    padding: 0 8px;
+    align-items: center;
+    flex-direction: row;
+    justify-content: space-between;
+  }
+
+  > div { pointer-events: auto; }
+  > button { pointer-events: auto; }
+
+  /* Landscape: joystick on left, shoot on right */
+  @media (max-width: 900px) and (orientation: landscape) {
+    > div:first-child { order: -1; margin-right: auto; }
+    > button:last-child { order: 1; margin-left: auto; }
   }
 `;
 
@@ -347,14 +383,16 @@ export const SpaceInvadersGame = () => {
           <Button onClick={handleRestart}>TRY AGAIN</Button>
         </GameOverScreen>
       )}
+
+      {/* Touch controls - responsive for portrait/landscape mobile */}
+      <TouchControls>
+        <VirtualJoystick onMove={(x, y) => {
+          gameState.current.input.left = x < -0.5;
+          gameState.current.input.right = x > 0.5;
+        }} />
+        <ShootButton onShoot={() => { gameState.current.input.fire = true; setTimeout(() => gameState.current.input.fire = false, 100); }} />
+      </TouchControls>
     </GameContainer>
-    <TouchRow>
-      <VirtualJoystick onMove={(x, y) => {
-        gameState.current.input.left = x < -0.5;
-        gameState.current.input.right = x > 0.5;
-      }} />
-      <ShootButton onShoot={() => { gameState.current.input.fire = true; setTimeout(() => gameState.current.input.fire = false, 100); }} />
-    </TouchRow>
     </div>
   );
 };

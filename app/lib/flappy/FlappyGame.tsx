@@ -34,6 +34,7 @@ const Canvas = styled.canvas`
   height: 100%;
   background: #000;
   box-sizing: border-box;
+  touch-action: none;
 `;
 
 const UIOverlay = styled.div`
@@ -142,11 +143,15 @@ export const FlappyGame = () => {
 
     const state = gameRef.current;
 
-    // Input handling
-    const handleInput = (e: KeyboardEvent | MouseEvent) => {
+    // Input handling - supports keyboard, mouse, and touch/pointer events
+    const handleInput = (e: KeyboardEvent | MouseEvent | PointerEvent) => {
       if (e instanceof KeyboardEvent && e.key !== ' ') return;
       // A press on a button (pause menu, Start) is not a flap.
       if (pausedRef.current || (e.target as Element | null)?.closest?.('button')) return;
+
+      // For pointer events, only handle primary pointer to avoid duplicate
+      // events from compatibility mouse events after touch
+      if (e instanceof PointerEvent && !e.isPrimary) return;
 
       if (gameState === 'ready') {
         setGameState('playing');
@@ -158,6 +163,8 @@ export const FlappyGame = () => {
       }
     };
 
+    // Attach pointer event to canvas (not window) so touch on playfield works
+    canvas.addEventListener('pointerdown', handleInput);
     window.addEventListener('keydown', handleInput);
     window.addEventListener('mousedown', handleInput);
 
@@ -249,6 +256,7 @@ export const FlappyGame = () => {
     return () => {
       window.removeEventListener('keydown', handleInput);
       window.removeEventListener('mousedown', handleInput);
+      canvas.removeEventListener('pointerdown', handleInput);
       if (requestRef.current) cancelAnimationFrame(requestRef.current);
     };
     // gameState dependency is required: the game loop closure captures gameState

@@ -58,7 +58,8 @@ const DodgeBlocks = () => {
             background: '#23293a',
             width: '100%',
             height: 'min(75vh, 620px)',
-            minHeight: 500,
+            /* Responsive: no fixed min-height; CSS handles orientation-specific sizing */
+            minHeight: 300,
           }}
         />
       </ArcadeLayout>
