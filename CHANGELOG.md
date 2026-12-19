@@ -1,0 +1,1 @@
+fix(flappy): add tap-to-flap support with pointer events
