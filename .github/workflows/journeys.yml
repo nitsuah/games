@@ -37,7 +37,7 @@ jobs:
     with:
       kit-ref: 726c4d62ed58d3c98737cebf569395a0fbb19176 # same commit as the workflow ref above; bump both together
       # Keep in step with @playwright/test in app/package-lock.json.
-      image: mcr.microsoft.com/playwright:v1.66.0-jammy
+      image: mcr.microsoft.com/playwright:v1.66.1-jammy
       setup: cd app && npm ci --no-audit --no-fund
       command: cd app && npm run test:journeys
       repro: cd app && npm ci && npx playwright install chromium && npm run test:journeys
@@ -52,7 +52,7 @@ jobs:
     uses: nitsuah/.github/.github/workflows/journeys.yml@726c4d62ed58d3c98737cebf569395a0fbb19176 # main (nitsuah/.github#472)
     with:
       kit-ref: 726c4d62ed58d3c98737cebf569395a0fbb19176 # same commit as the workflow ref above; bump both together
-      image: mcr.microsoft.com/playwright:v1.66.0-jammy
+      image: mcr.microsoft.com/playwright:v1.66.1-jammy
       setup: cd app && npm ci --no-audit --no-fund
       command: cd app && npm run test:journeys
       repro: cd app && npm ci && npx playwright install chromium && npm run test:journeys
