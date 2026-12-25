@@ -19,6 +19,7 @@ const MemoryMatch = () => {
 
   const send = useCallback((message) => {
     // The sandboxed frame has an opaque origin, so '*' is the only target that reaches it.
+    // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration -- the frame is sandboxed without allow-same-origin, so no origin string can match it; only pause and the best score are sent
     frameRef.current?.contentWindow?.postMessage(message, '*');
   }, []);
 

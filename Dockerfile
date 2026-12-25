@@ -26,6 +26,9 @@ RUN npm ci --ignore-scripts
 
 # --- Test stage ---
 FROM test-base AS test
+# Coverage is written into /app, so the unprivileged user owns it
+RUN chown -R node:node /app
+USER node
 CMD ["npm", "run", "test:ci"]
 
 # --- Lightweight unit test stage (no Playwright) ---

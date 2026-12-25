@@ -16,6 +16,7 @@ const DodgeBlocks = () => {
   const [paused, setPaused] = useState(false);
 
   // The sandboxed frame has an opaque origin, so '*' is the only target that reaches it.
+  // nosemgrep: javascript.browser.security.wildcard-postmessage-configuration.wildcard-postmessage-configuration -- the frame is sandboxed without allow-same-origin, so no origin string can match it; only pause and restart are sent
   const send = (message) => frameRef.current?.contentWindow?.postMessage(message, '*');
 
   // The game waits behind How to Play and the pause menu.
