@@ -42,6 +42,7 @@ function findFiles(dir, exts = ['.css']) {
   const out = [];
   const items = fs.readdirSync(dir, { withFileTypes: true });
   for (const it of items) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- dir is the constant pages folder under appDir or a readdir name from it, never user input
     const full = path.join(dir, it.name);
     if (it.isDirectory()) out.push(...findFiles(full, exts));
     else if (exts.includes(path.extname(it.name))) out.push(full);

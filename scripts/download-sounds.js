@@ -67,5 +67,5 @@ Object.entries(SOUND_URLS).forEach(([filename, url]) => {
   
   downloadFile(url, filePath)
   .then(() => console.log(`Successfully downloaded ${filename}`))
-    .catch(err => console.error(`Error downloading ${filename}:`, err.message));
+    .catch(err => console.error('Error downloading %s:', filename, err.message));
 }); 

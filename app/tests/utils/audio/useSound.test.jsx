@@ -108,7 +108,7 @@ describe('useSound', () => {
       const { result } = await renderReady();
       FakeAudio.playRejects = true;
       await act(() => result.current.playSound('miss'));
-      expect(console.error).toHaveBeenCalledWith('❌ Failed to play miss:', expect.any(Error));
+      expect(console.error).toHaveBeenCalledWith('❌ Failed to play %s:', 'miss', expect.any(Error));
     });
   });
 

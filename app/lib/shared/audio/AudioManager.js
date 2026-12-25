@@ -105,7 +105,7 @@ class AudioManager {
       });
 
       audio.addEventListener('error', (e) => {
-        console.error(`❌ Failed to load audio: ${name} (${src})`, e);
+        console.error('❌ Failed to load audio: %s (%s)', name, src, e);
         reject(e);
       });
 
@@ -156,7 +156,7 @@ class AudioManager {
         soundData._isLoaded = true;
         console.log(`⚡ Lazy loaded sound: ${name}`);
       } catch (error) {
-        console.error(`❌ Failed to lazy load sound ${name}:`, error);
+        console.error('❌ Failed to lazy load sound %s:', name, error);
         return;
       }
     }
@@ -200,7 +200,7 @@ class AudioManager {
 
       await audio.play();
     } catch (error) {
-      console.error(`❌ Failed to play ${name}:`, error);
+      console.error('❌ Failed to play %s:', name, error);
     }
   }
 

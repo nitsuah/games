@@ -91,8 +91,10 @@ loop();
 // Inside the arcade page: fit the frame and obey the page's pause and restart controls.
 if (window.self !== window.top) {
   document.documentElement.classList.add('embedded');
+  // The sandboxed frame has an opaque origin, so take the parent's origin from the page's own URL.
+  const parentOrigin = new URL(window.location.href).origin;
   window.addEventListener('message', e => {
-    if (e.source !== window.parent) return;
+    if (e.source !== window.parent || e.origin !== parentOrigin) return;
     if (e.data?.type === 'dodge:pause') paused = !!e.data.paused;
     if (e.data?.type === 'dodge:restart') reset();
   });

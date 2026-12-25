@@ -27,6 +27,7 @@ const icons = [
 ];
 
 icons.forEach(icon => {
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- outDir is built from __dirname and icon.name is a constant in the icons array above
   const outPath = path.join(outDir, icon.name);
   const buffer = Buffer.from(icon.data, 'base64');
   fs.writeFileSync(outPath, buffer);
