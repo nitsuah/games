@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: run the test image as a non-root user and record why the sandboxed games need a wildcard message target.
+
 - CI: pin GitHub Actions to commit SHAs, add a 7-day Dependabot cooldown, and clear the Semgrep findings in the audio logging, build scripts and embedded game frames.
 
 - CI: bump the Playwright image pin to v1.66.1 to match the lockfile so the journeys and crawl workflows can find their browsers.
