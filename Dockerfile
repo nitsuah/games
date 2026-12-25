@@ -32,9 +32,8 @@ CMD ["npm", "run", "test:ci"]
 FROM test-base AS test-unit
 
 # --- E2E test stage with Playwright browsers installed ---
-FROM test-base AS test-e2e
-# Install Playwright browsers for E2E tests
-RUN npx playwright install --with-deps
+FROM mcr.microsoft.com/playwright:v1.66.1-jammy AS test-e2e
+RUN npx playwright install
 
 # --- Production runner stage ---
 FROM node:22.22.1-alpine AS runner
