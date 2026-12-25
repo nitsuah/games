@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: pin GitHub Actions to commit SHAs, add a 7-day Dependabot cooldown, and clear the Semgrep findings in the audio logging, build scripts and embedded game frames.
+
 - CI: bump the Playwright image pin to v1.66.1 to match the lockfile so the journeys and crawl workflows can find their browsers.
 - Fix: Flappy Bird tap-to-flap now works on mobile by adding pointer event handlers to the canvas, preventing duplicate compatibility mouse events, and adding touch-action: none (#474).
 - Fix: Pong serve direction now correctly goes toward the side that conceded a point (player serves to AI, AI serves to player) (#475).
