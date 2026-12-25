@@ -58,12 +58,14 @@ function render() {
 // The arcade page embeds this game in a sandbox without localStorage, so fall back to
 // an in-memory copy that the page loads and saves through messages.
 const embedded = window.self !== window.top;
+// The sandboxed frame has an opaque origin, so take the parent's origin from the page's own URL.
+const parentOrigin = new URL(window.location.href).origin;
 const remembered = {};
 const bridgeStorage = {
   getItem: key => remembered[key] ?? null,
   setItem: (key, value) => {
     remembered[key] = value;
-    window.parent.postMessage({ type: 'memory:best-save', value }, '*');
+    window.parent.postMessage({ type: 'memory:best-save', value }, parentOrigin);
   },
 };
 
@@ -128,11 +130,11 @@ setup();
 if (embedded) {
   document.documentElement.classList.add('embedded');
   window.addEventListener('message', e => {
-    if (e.source !== window.parent) return;
+    if (e.source !== window.parent || e.origin !== parentOrigin) return;
     if (e.data?.type === 'memory:pause') setPaused(!!e.data.paused);
     if (e.data?.type !== 'memory:best-load') return;
     if (typeof e.data.value === 'string') remembered[MemoryScore.KEY] = e.data.value;
     showBest();
   });
-  window.parent.postMessage({ type: 'memory:ready' }, '*');
+  window.parent.postMessage({ type: 'memory:ready' }, parentOrigin);
 }

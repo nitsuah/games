@@ -131,7 +131,7 @@ describe('AudioManager', () => {
       FakeAudio.failing.add('/bad.mp3');
       await mgr.loadSound('bad', '/bad.mp3');
       await mgr.playSound('bad');
-      expect(console.error).toHaveBeenCalledWith('❌ Failed to lazy load sound bad:', expect.anything());
+      expect(console.error).toHaveBeenCalledWith('❌ Failed to lazy load sound %s:', 'bad', expect.anything());
       expect(mgr.sounds.get('bad')._isLoaded).toBe(false);
     });
 
@@ -186,7 +186,7 @@ describe('AudioManager', () => {
       FakeAudio.playRejects = true;
       await mgr.loadSound('fx', '/f.mp3');
       await mgr.playSound('fx');
-      expect(console.error).toHaveBeenCalledWith('❌ Failed to play fx:', expect.any(Error));
+      expect(console.error).toHaveBeenCalledWith('❌ Failed to play %s:', 'fx', expect.any(Error));
     });
   });
 

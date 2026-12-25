@@ -28,7 +28,7 @@ export const useSound = () => {
         const onError = (e) => {
           audio.removeEventListener('canplaythrough', onCanPlay);
           audio.removeEventListener('error', onError);
-          console.error(`❌ Failed to load audio: ${src}`, e);
+          console.error('❌ Failed to load audio: %s', src, e);
           reject(e);
         };
 
@@ -152,7 +152,7 @@ export const useSound = () => {
         await sound.play();
       }
     } catch (error) {
-      console.error(`❌ Failed to play ${name}:`, error);
+      console.error('❌ Failed to play %s:', name, error);
     }
   }, [musicEnabled, soundEnabled]);
 

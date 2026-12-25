@@ -24,6 +24,7 @@ async function main() {
   const publicDir = path.join(__dirname, '..', 'public');
   const svgs = ['favicon-home.svg', 'favicon-asteroid.svg', 'favicon-fps.svg'];
 
+  // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal -- publicDir and svgs are constants built from __dirname, no user input
   const srcSvg = svgs.map((s) => path.join(publicDir, s)).find((p) => fs.existsSync(p));
   if (!srcSvg) {
     console.error('No favicon SVG found in app/public. Expected one of:', svgs.join(', '));
