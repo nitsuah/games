@@ -35,4 +35,15 @@ async function pauseAndGoHome(page) {
   await expect(page).toHaveURL(/\/$/);
 }
 
-module.exports = { startGame, trackPageErrors, canvasHasPaint, pauseAndGoHome };
+// True once the Breakout HUD shows that play moved: a brick scored or a life lost.
+function breakoutProgressed(hudText) {
+  return /SCORE: [1-9]/.test(hudText) || /LIVES: [0-2]\b/.test(hudText);
+}
+
+module.exports = {
+  startGame,
+  trackPageErrors,
+  canvasHasPaint,
+  pauseAndGoHome,
+  breakoutProgressed,
+};
