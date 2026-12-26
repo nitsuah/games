@@ -1,8 +1,5 @@
 # Bugs
 
-> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/games](https://github.com/nitsuah/games/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-25 by [the nightly journey run](https://github.com/nitsuah/games/actions/runs/51754677715).
+> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/games](https://github.com/nitsuah/games/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-26 by [the nightly journey run](https://github.com/nitsuah/games/actions/runs/51917002670).
 
-## app
-
-- [#465](https://github.com/nitsuah/games/issues/465) journey run › (harness): infra _(journey · last seen 2026-12-23)_
-- [#466](https://github.com/nitsuah/games/issues/466) journey run › (harness): infra _(journey · last seen 2026-12-23)_
+No open bot issues. 🎉
