@@ -8,6 +8,7 @@ import { ArcadeLayout } from '@/_components/home/ArcadeLayout';
 import { HowToPlay } from '@/_components/shared/HowToPlay';
 import { VirtualJoystick } from '@/_components/shared/gamepad/VirtualJoystick';
 import { ShootButton } from '@/_components/shared/gamepad/ShootButton';
+import { joystickToMovementKeys } from '@/lib/asteroid/_comp/Game/joystickKeys';
 
 const Game = dynamic(() => import('@/lib/asteroid/_comp/Game/Game'), { ssr: false });
 const Crosshair = dynamic(() => import('@/lib/asteroid/_comp/UI/Crosshair'), { ssr: false });
@@ -185,13 +186,7 @@ const AsteroidContent = () => {
   // Touch control callbacks
   const handleMove = (x, y) => {
     if (gameRef.current) {
-      // Left joystick: forward/backward = -y, left/right = x
-      gameRef.current.setMovementKeys({
-        forward: y < -0.3,
-        backward: y > 0.3,
-        left: x < -0.3,
-        right: x > 0.3,
-      });
+      gameRef.current.setMovementKeys(joystickToMovementKeys(x, y));
     }
   };
 
