@@ -1,7 +1,7 @@
 import { WEAPON_TYPES } from '../config';
 
 export const handleKeyDown = (e, setWeapon, setAmmo, setPaused) => {
-  if (e.code === 'Escape') {
+  if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
     setPaused((prev) => !prev);
     if (document.pointerLockElement) {
       document.exitPointerLock();

@@ -210,6 +210,6 @@ export function drawFrame(canvas, s, paused) {
     ctx.fillText('PAUSED', W / 2, H / 2 - 10);
     ctx.fillStyle = '#888';
     ctx.font = '20px Courier New';
-    ctx.fillText('Press ESC to resume', W / 2, H / 2 + 36);
+    ctx.fillText('Press ESC or P to resume', W / 2, H / 2 + 36);
   }
 }

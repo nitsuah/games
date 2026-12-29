@@ -194,6 +194,17 @@ export const SnakeGame = () => {
         loopRef.current = requestAnimationFrame(gameLoop);
     }, [isPaused, gameOver]); // Dependencies for useCallback
 
+    const pausedRef = useRef(false);
+    useEffect(() => { pausedRef.current = isPaused; }, [isPaused]);
+
+    // Turns are ignored while paused (none can be queued behind the menu) and can't reverse.
+    const steer = useCallback((x: number, y: number) => {
+        const state = gameState.current;
+        if (pausedRef.current) return;
+        if ((x && state.direction.x !== 0) || (y && state.direction.y !== 0)) return;
+        if (x || y) state.nextDirection = { x, y };
+    }, []);
+
     const togglePause = useCallback(() => {
         setIsPaused(prev => {
             const newState = !prev;
@@ -234,8 +245,9 @@ export const SnakeGame = () => {
         if (!canvas) return;
 
         // Set canvas size from container
-        canvas.width = canvas.clientWidth;
-        canvas.height = canvas.clientHeight;
+        // Assigning a size wipes the canvas, so only do it when it changed: the board stays visible while paused.
+        if (canvas.width !== canvas.clientWidth) canvas.width = canvas.clientWidth;
+        if (canvas.height !== canvas.clientHeight) canvas.height = canvas.clientHeight;
 
         const ctx = canvas.getContext('2d');
         if (!ctx) return;
@@ -250,19 +262,19 @@ export const SnakeGame = () => {
         setHighScore(state.highScoreManager.getHighScore());
 
         // Input
-        const up = () => { if (state.direction.y === 0) state.nextDirection = { x: 0, y: -1 }; };
-        const down = () => { if (state.direction.y === 0) state.nextDirection = { x: 0, y: 1 }; };
-        const left = () => { if (state.direction.x === 0) state.nextDirection = { x: -1, y: 0 }; };
-        const right = () => { if (state.direction.x === 0) state.nextDirection = { x: 1, y: 0 }; };
+        const up = () => steer(0, -1);
+        const down = () => steer(0, 1);
+        const left = () => steer(-1, 0);
+        const right = () => steer(1, 0);
         keyboardManager.bindKeys({
             w: up,
             s: down,
             a: left,
             d: right,
-            'arrowup': () => { if (state.direction.y === 0) state.nextDirection = { x: 0, y: -1 }; },
-            'arrowdown': () => { if (state.direction.y === 0) state.nextDirection = { x: 0, y: 1 }; },
-            'arrowleft': () => { if (state.direction.x === 0) state.nextDirection = { x: -1, y: 0 }; },
-            'arrowright': () => { if (state.direction.x === 0) state.nextDirection = { x: 1, y: 0 }; },
+            arrowup: up,
+            arrowdown: down,
+            arrowleft: left,
+            arrowright: right,
         });
 
         // Initial call to start the game loop
@@ -287,13 +299,8 @@ export const SnakeGame = () => {
                 paused={isPaused}
             />
             <VirtualJoystick onMove={(x: number, y: number) => {
-                if (Math.abs(x) > Math.abs(y)) {
-                    if (x > 0 && gameState.current.direction.x === 0) gameState.current.nextDirection = { x: 1, y: 0 };
-                    else if (x < 0 && gameState.current.direction.x === 0) gameState.current.nextDirection = { x: -1, y: 0 };
-                } else {
-                    if (y > 0 && gameState.current.direction.y === 0) gameState.current.nextDirection = { x: 0, y: 1 };
-                    else if (y < 0 && gameState.current.direction.y === 0) gameState.current.nextDirection = { x: 0, y: -1 };
-                }
+                if (Math.abs(x) > Math.abs(y)) steer(Math.sign(x), 0);
+                else steer(0, Math.sign(y));
             }} />
             <Canvas ref={canvasRef} />
             <UIOverlay>

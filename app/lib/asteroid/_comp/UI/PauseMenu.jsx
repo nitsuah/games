@@ -49,7 +49,7 @@ const PauseMenu = ({ onResume, onQuit, onRestart, score }) => {
           <ArcadeButton 
             variant={VARIANTS.PRIMARY} 
             icon="▶️" 
-            hint="Press ESC"
+            hint="Press ESC or P"
             onClick={onResume}
           >
             RESUME

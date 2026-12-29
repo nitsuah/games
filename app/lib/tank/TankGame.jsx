@@ -112,7 +112,7 @@ export default function TankGame({ onGameOver, paused: externalPaused = false, o
 
     const onKey = (e) => {
       keysRef.current[e.code] = e.type === 'keydown';
-      if (e.code === 'Escape' && e.type === 'keydown') {
+      if ((e.code === 'Escape' || e.code === 'KeyP') && e.type === 'keydown' && !e.repeat) {
         onPauseToggleRef.current?.();
       }
       if (e.code === 'Space') e.preventDefault();
