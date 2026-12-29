@@ -222,17 +222,6 @@ export const SnakeGame = () => {
         if (x || y) state.nextDirection = { x, y };
     }, []);
 
-    const pausedRef = useRef(false);
-    useEffect(() => { pausedRef.current = isPaused; }, [isPaused]);
-
-    // Turns are ignored while paused (none can be queued behind the menu) and can't reverse.
-    const steer = useCallback((x: number, y: number) => {
-        const state = gameState.current;
-        if (pausedRef.current) return;
-        if ((x && state.direction.x !== 0) || (y && state.direction.y !== 0)) return;
-        if (x || y) state.nextDirection = { x, y };
-    }, []);
-
     const togglePause = useCallback(() => {
         setIsPaused(prev => {
             const newState = !prev;
