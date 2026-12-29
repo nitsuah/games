@@ -86,3 +86,41 @@
       padding: 8px 10px;
     }
   }
+/* Health and weapon readouts: bottom right with a mouse, top left on touch
+   screens, where the bottom edge belongs to the on-screen controls. */
+.vitals {
+  position: fixed;
+  bottom: 16px;
+  right: 16px;
+  z-index: 500;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-end;
+}
+
+@media (pointer: coarse) {
+  .vitals {
+    top: 16px;
+    left: 16px;
+    bottom: auto;
+    right: auto;
+    align-items: flex-start;
+    transform: scale(0.7);
+    transform-origin: top left;
+    pointer-events: none;
+  }
+
+  /* The ammo card places itself; stack it with the rest instead. */
+  .vitals.vitals > * {
+    position: static;
+    transform: none;
+  }
+
+  /* Beside the pause button, clear of the left stick. */
+  .settingsButton {
+    top: 8px;
+    bottom: auto !important;
+    left: calc(50% + 44px) !important;
+  }
+}

@@ -38,7 +38,7 @@ export default function BreakoutPage() {
       {!started && <HowToPlay title="BREAKOUT" instructions={INSTRUCTIONS} touchInstructions={TOUCH_INSTRUCTIONS} onStart={() => setStarted(true)} />}
       <ArcadeLayout fullscreenGame={true} title="BREAKOUT">
         {started && (
-          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 500 }}>
+          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', minHeight: 'min(500px, 100dvh)' }}>
             <BreakoutGame />
           </div>
         )}
