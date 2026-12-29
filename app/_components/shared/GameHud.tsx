@@ -19,7 +19,6 @@ const Hud = styled.div`
   width: 100%;
   container-type: inline-size;
   pointer-events: none;
-  z-index: 2;
 `;
 
 // On a scaled board the text shrinks with it, so it stays above the first row of
