@@ -1,6 +1,6 @@
 // @ts-check
-// Nightly "AI user" journeys: the start-and-play specs in e2e/ (Breakout, Pong,
-// Snake), run against the production build. Run by .github/workflows/journeys.yml
+// Nightly "AI user" journeys: the start-and-play specs in e2e/, run against the
+// production build. Run by .github/workflows/journeys.yml
 // through the shared nitsuah/.github harness, which files/dedups/closes
 // `bot:journey` issues from the JSON report (contract: journeys/STANDARD.md).
 //
@@ -13,7 +13,7 @@ const PORT = 3100;
 
 module.exports = defineConfig({
   testDir: './e2e',
-  testMatch: /(breakout|pong|snake)\.spec\.js/,
+  testMatch: /(asteroid|breakout|flappy|fps|pong|snake|space-invaders)\.spec\.js/,
   // Root-level test-results/ is what the shared harness uploads on failure.
   outputDir: '../test-results',
   fullyParallel: false,
