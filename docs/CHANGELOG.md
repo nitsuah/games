@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Tests: start-and-play journeys for Asteroid, Flappy Bird, Space Invaders and Tank Battle, so the nightly run covers every canvas and 3D game (#481).
+
 - Dependencies: parse5 8.1.1 for the test browser environment, held back until now by jsdom.
 
 - CI: run the test image as a non-root user and record why the sandboxed games need a wildcard message target.
