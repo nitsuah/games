@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - Feature: Esc or P pauses and resumes every game, and the pause menu focuses Resume with a visible focus ring. Space Invaders restarts without reloading the page, input held into the pause menu no longer carries back into Snake or Space Invaders, Snake's board stays visible while paused, and quitting Asteroid no longer raises the browser's "leave site?" prompt  The menu shows icons on narrow phones and clears the notch and is centred again (#479).
+- Tests: start-and-play journeys for Asteroid, Flappy Bird, Space Invaders and Tank Battle, so the nightly run covers every canvas and 3D game (#481).
 
 - Dependencies: parse5 8.1.1 for the test browser environment, held back until now by jsdom.
 
