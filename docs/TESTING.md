@@ -38,6 +38,30 @@ npm run test:e2e
 
 The journey suite is separate and uses `npm run test:journeys` with its dedicated Playwright configuration.
 
+### Viewport matrix
+
+`app/e2e/responsive.spec.js` loads and starts all nine games at five viewports and checks that the play surface is on screen and not covered. It is a layout smoke check, not a gameplay journey.
+
+| Viewport | Size | Touch emulation |
+| --- | --- | --- |
+| Desktop | 1365x768 | no |
+| Laptop | 1024x768 | no |
+| Phone portrait | 390x844 | yes |
+| Phone landscape | 844x390 | yes |
+| Narrow phone | 320x640 | yes |
+
+Asteroid is landscape only on touch screens, so in portrait the check is for its rotate prompt.
+
+Not covered by this check: whether the whole board fits the viewport height, touch gameplay, pause, restart and game over.
+
+### Evidence from CI
+
+Each CI run uploads an `e2e-evidence-<run>-<attempt>` artifact, kept 14 days, linked from the job summary, whether the tests passed or not:
+
+- `playwright-report/`: HTML report, with instruction and in-play screenshots for each game and viewport. Open with `npx playwright show-report <unzipped>/playwright-report`.
+- `test-results/junit.xml`: machine-readable results.
+- `test-results/<test>/`: trace, video and screenshot for failed attempts (retries get their own folder). Open a trace with `npx playwright show-trace trace.zip`.
+
 ## Other checks
 
 - `npm run format:check` checks formatting.
