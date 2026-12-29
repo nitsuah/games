@@ -13,7 +13,8 @@ import { GameControls } from '@/_components/shared/GameControls';
 const GameContainer = styled.div`
     position: relative;
     width: 100vw;
-    max-width: 800px;
+    /* Narrow enough that the 4:3 board also fits a short (landscape) screen. */
+    max-width: min(800px, calc((100dvh - 8px) * 4 / 3));
     aspect-ratio: 4/3;
     background: #000;
     border: 4px solid #333;

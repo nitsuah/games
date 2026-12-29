@@ -73,6 +73,29 @@ jobs:
         npx wait-on http://localhost:3000 --timeout 60000
         npm run test:e2e
       continue-on-error: false
+
+    - name: Upload E2E evidence
+      id: evidence
+      if: always()
+      uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+      with:
+        name: e2e-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+        path: |
+          app/playwright-report/
+          app/test-results/
+        retention-days: 14
+        if-no-files-found: ignore
+
+    - name: Link E2E evidence in the job summary
+      if: always() && steps.evidence.outputs.artifact-url
+      env:
+        URL: ${{ steps.evidence.outputs.artifact-url }}
+      run: |
+        {
+          echo "### E2E evidence"
+          echo "[Download the report, screenshots, traces and videos]($URL)."
+          echo "Unzip, then run \`npx playwright show-report playwright-report\`. See docs/TESTING.md."
+        } >> "$GITHUB_STEP_SUMMARY"
         
     - name: Upload build artifacts
       uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

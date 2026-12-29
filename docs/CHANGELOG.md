@@ -10,6 +10,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - Fix: Snake on a narrow phone no longer hits the wall within a second of starting. It starts near the left wall and waits a second before first moving.
+- Fix: phone landscape no longer cuts off the Breakout, Pong and Flappy Bird boards, and the Asteroid and Space Invaders touch controls sit on screen without overlapping the readouts.
+
+- CI: Playwright now checks all nine games at five viewports and uploads an evidence bundle (HTML report, JUnit XML, and traces, videos and screenshots for failures) on every run (#481).
 - Feature: Esc or P pauses and resumes every game, and the pause menu focuses Resume with a visible focus ring. Space Invaders restarts without reloading the page, input held into the pause menu no longer carries back into Snake or Space Invaders, Snake's board stays visible while paused, and quitting Asteroid no longer raises the browser's "leave site?" prompt  The menu shows icons on narrow phones and clears the notch and is centred again (#479).
 - Tests: start-and-play journeys for Asteroid, Flappy Bird, Space Invaders and Tank Battle, so the nightly run covers every canvas and 3D game (#481).
 

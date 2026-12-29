@@ -469,7 +469,7 @@ const Game = forwardRef(
       </div>
 
       {/* BOTTOM RIGHT - Health, Weapon & Ammo */}
-      <div style={{ position: 'fixed', bottom: 16, right: 16, zIndex: 500, display: 'flex', flexDirection: 'column', gap: '10px', alignItems: 'flex-end' }}>
+      <div className={styles.vitals}>
         <HealthBar health={health} maxHealth={INITIAL_HEALTH} />
         <AmmoIndicator weapon={weapon} ammo={ammo} />
         <WeaponDisplay weapon={weapon} ammo={ammo} cooldowns={cooldowns} />
@@ -486,6 +486,7 @@ const Game = forwardRef(
           onMouseDown={(e) => e.stopPropagation()}
           aria-label="Open settings"
           title="Settings (O)"
+          className={styles.settingsButton}
           style={{
             position: 'fixed', bottom: 16, left: 16, zIndex: 600, width: 44, height: 44, fontSize: 22,
             borderRadius: '50%', border: '2px solid #00ffff', background: 'rgba(0,0,0,0.8)', cursor: 'pointer',
