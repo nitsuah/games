@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Fix: phone landscape no longer cuts off the Breakout, Pong and Flappy Bird boards, and the Asteroid and Space Invaders touch controls sit on screen without overlapping the readouts.
 
 - CI: Playwright now checks all nine games at five viewports and uploads an evidence bundle (HTML report, JUnit XML, and traces, videos and screenshots for failures) on every run (#481).
+- Tests: start-and-play journeys for Asteroid, Flappy Bird, Space Invaders and Tank Battle, so the nightly run covers every canvas and 3D game (#481).
 
 - Dependencies: parse5 8.1.1 for the test browser environment, held back until now by jsdom.
 
