@@ -22,6 +22,15 @@ test.describe('Snake start-and-play', { tag: '@feature:snake' }, () => {
     expect(errors).toEqual([]);
   });
 
+  test('the board stays drawn while paused', async ({ page }) => {
+    await page.goto('/snake');
+    await startGame(page);
+    await expect.poll(() => canvasHasPaint(page)).toBe(true);
+    await page.getByRole('button', { name: 'Pause Game' }).click();
+    await page.waitForTimeout(200);
+    expect(await canvasHasPaint(page)).toBe(true);
+  });
+
   test('pause menu Home control returns to the arcade', async ({ page }) => {
     await page.goto('/snake');
     await startGame(page);

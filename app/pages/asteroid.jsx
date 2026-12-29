@@ -182,8 +182,14 @@ const AsteroidContent = () => {
       e.returnValue = '';
       return '';
     };
+    // Quit from the pause menu is already confirmed, so it skips the browser prompt.
+    const release = () => window.removeEventListener('beforeunload', handleBeforeUnload);
     window.addEventListener('beforeunload', handleBeforeUnload);
-    return () => window.removeEventListener('beforeunload', handleBeforeUnload);
+    window.addEventListener('asteroid:quit', release);
+    return () => {
+      release();
+      window.removeEventListener('asteroid:quit', release);
+    };
   }, []);
 
   const handleHit = () => playSound('hit');

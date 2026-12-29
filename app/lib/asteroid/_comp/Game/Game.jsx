@@ -396,6 +396,7 @@ const Game = forwardRef(
           onPause={() => setPaused(true)}
           onRestart={restartGame}
           paused={false}
+          keyboardShortcut={false}
         />
       )}
       <HealthVignette health={health} />
@@ -567,6 +568,7 @@ const Game = forwardRef(
             pauseSound('bgm');
             document.exitPointerLock();
             if (typeof window !== 'undefined') {
+              window.dispatchEvent(new Event('asteroid:quit'));
               window.location.href = '/';
             }
           }}

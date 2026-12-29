@@ -93,6 +93,12 @@ if (window.self !== window.top) {
   document.documentElement.classList.add('embedded');
   // The sandboxed frame has an opaque origin, so take the parent's origin from the page's own URL.
   const parentOrigin = new URL(window.location.href).origin;
+  // Keys pressed inside the frame never reach the page, so pass its pause keys up.
+  window.addEventListener('keydown', e => {
+    if (!e.repeat && (e.key === 'Escape' || e.key.toLowerCase() === 'p')) {
+      window.parent.postMessage({ type: 'arcade:pause-key' }, parentOrigin);
+    }
+  });
   window.addEventListener('message', e => {
     if (e.source !== window.parent || e.origin !== parentOrigin) return;
     if (e.data?.type === 'dodge:pause') paused = !!e.data.paused;
