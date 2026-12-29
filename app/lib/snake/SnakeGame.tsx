@@ -5,6 +5,7 @@ import { SimpleSoundSystem } from '@/lib/shared/audio/SimpleSoundSystem';
 import keyboardManager from '@/lib/shared/input/KeyboardManager';
 import { GameControls } from '../../_components/shared/GameControls';
 import { VirtualJoystick } from '../../_components/shared/gamepad/VirtualJoystick';
+import { GameHud } from '../../_components/shared/GameHud';
 
 const GameContainer = styled.div`
     position: relative;
@@ -31,25 +32,6 @@ const Canvas = styled.canvas`
     background: #000;
     box-shadow: 0 0 24px #000a;
     border-radius: 12px;
-`;
-
-const UIOverlay = styled.div`
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  padding: 20px;
-  display: flex;
-  justify-content: space-between;
-  color: #fff;
-  font-family: 'Courier New', monospace;
-  font-size: 20px;
-  pointer-events: none;
-  box-sizing: border-box;
-  @media (max-width: 600px) {
-    font-size: 14px;
-    padding: 10px;
-  }
 `;
 
 const GameOverScreen = styled.div`
@@ -323,10 +305,7 @@ export const SnakeGame = () => {
                 else steer(0, Math.sign(y));
             }} />
             <Canvas ref={canvasRef} />
-            <UIOverlay>
-                <div>SCORE: {score}</div>
-                <div>HI: {highScore}</div>
-            </UIOverlay>
+            <GameHud fullScreen left={[['SCORE', score]]} right={[['HI', highScore]]} />
 
             {gameOver && (
                 <GameOverScreen>

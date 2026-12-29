@@ -12,6 +12,7 @@ import { SimpleSoundSystem } from '@/lib/shared/audio/SimpleSoundSystem';
 import { GameControls } from '@/_components/shared/GameControls';
 import { VirtualJoystick } from '@/_components/shared/gamepad/VirtualJoystick';
 import { ShootButton } from '@/_components/shared/gamepad/ShootButton';
+import { GameHud } from '../../_components/shared/GameHud';
 
 const GameContainer = styled.div`
   position: relative;
@@ -34,7 +35,9 @@ const GameContainer = styled.div`
 
   /* Portrait mobile: controls overlay on bottom of game area */
   @media (max-width: 600px) and (orientation: portrait) {
-    padding-bottom: 80px; /* space for overlaid controls */
+    /* The board plus room for the controls; a fixed 4:3 box clipped the top rows. */
+    aspect-ratio: auto;
+    padding-bottom: 120px; /* the controls sit below the board, clear of the ship */
   }
 `;
 
@@ -82,25 +85,6 @@ const Canvas = styled.canvas`
   background: #000;
   box-shadow: 0 0 24px #000a;
   border-radius: 12px;
-`;
-
-const UIOverlay = styled.div`
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  padding: 20px;
-  display: flex;
-  justify-content: space-between;
-  color: #fff;
-  font-family: 'Courier New', monospace;
-  font-size: 20px;
-  pointer-events: none;
-  box-sizing: border-box;
-  @media (max-width: 600px) {
-    font-size: 14px;
-    padding: 10px;
-  }
 `;
 
 const GameOverScreen = styled.div`
@@ -359,12 +343,7 @@ const SpaceInvadersRun = ({ onRestart }: { onRestart: () => void }) => {
         paused={paused}
       />
       <Canvas ref={canvasRef} width={800} height={600} />
-      <UIOverlay>
-        <div>SCORE: {score}</div>
-        <div>LEVEL: {level}</div>
-        <div>LIVES: {lives}</div>
-        <div>HI: {highScore}</div>
-      </UIOverlay>
+      <GameHud left={[['SCORE', score], ['LEVEL', level]]} right={[['LIVES', lives], ['HI', highScore]]} />
 
       {gameOver && (
         <GameOverScreen>
