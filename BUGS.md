@@ -1,5 +1,5 @@
 # Bugs
 
-> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/games](https://github.com/nitsuah/games/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-29 by [the nightly journey run](https://github.com/nitsuah/games/actions/runs/52474968820).
+> Generated from open `bot:journey` / `bot:review` issues in [nitsuah/games](https://github.com/nitsuah/games/issues). Don’t edit this file by hand: fix or close the issue. Updated 2026-12-29 by [the nightly journey run](https://github.com/nitsuah/games/actions/runs/52481164995).
 
 No open bot issues. 🎉
