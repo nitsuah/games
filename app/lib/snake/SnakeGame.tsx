@@ -80,6 +80,9 @@ const Button = styled.button`
   }
 `;
 
+// A new snake waits this long before it first moves, so there is time to see the board and steer.
+const START_HOLD_MS = 1000;
+
 interface Point {
     x: number;
     y: number;
@@ -105,9 +108,37 @@ export const SnakeGame = () => {
         highScoreManager: new HighScoreManager('snake'),
         soundSystem: new SimpleSoundSystem(),
         isRunning: false,
+        hasMoved: false,
     });
 
     const loopRef = useRef<number | undefined>(undefined); // loopRef now stores the animation frame ID
+
+    const draw = useCallback((ctx: CanvasRenderingContext2D, canvas: HTMLCanvasElement) => {
+        const state = gameState.current;
+
+        // Clear canvas
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+        // Draw snake
+        for (let i = 0; i < state.snake.length; i++) {
+            ctx.fillStyle = i === 0 ? 'green' : 'lime';
+            ctx.fillRect(state.snake[i].x * state.gridSize, state.snake[i].y * state.gridSize, state.gridSize - 1, state.gridSize - 1);
+        }
+
+        // Show where the walls are.
+        ctx.strokeStyle = '#555';
+        ctx.strokeRect(0.5, 0.5, state.cols * state.gridSize - 1, state.rows * state.gridSize - 1);
+
+        // Draw food
+        ctx.fillStyle = 'red';
+        ctx.fillRect(state.food.x * state.gridSize, state.food.y * state.gridSize, state.gridSize - 1, state.gridSize - 1);
+    }, []);
+
+    // Near the left wall, so even a 16-column phone board has room ahead.
+    const placeSnake = useCallback(() => {
+        const state = gameState.current;
+        state.snake = [{ x: Math.min(10, Math.floor(state.cols / 4)), y: Math.min(10, state.rows - 1) }];
+    }, []);
 
     // Game loop function defined here to be available to callbacks
     const gameLoop = useCallback((timestamp: number) => {
@@ -128,6 +159,7 @@ export const SnakeGame = () => {
         }
 
         state.lastUpdate = timestamp;
+        state.hasMoved = true;
         state.direction = state.nextDirection;
 
         // Move snake
@@ -174,25 +206,10 @@ export const SnakeGame = () => {
 
         state.snake.unshift(head);
 
-        // Clear canvas
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-
-        // Draw snake
-        for (let i = 0; i < state.snake.length; i++) {
-            ctx.fillStyle = i === 0 ? 'green' : 'lime';
-            ctx.fillRect(state.snake[i].x * state.gridSize, state.snake[i].y * state.gridSize, state.gridSize - 1, state.gridSize - 1);
-        }
-
-        // Show where the walls are.
-        ctx.strokeStyle = '#555';
-        ctx.strokeRect(0.5, 0.5, state.cols * state.gridSize - 1, state.rows * state.gridSize - 1);
-
-        // Draw food
-        ctx.fillStyle = 'red';
-        ctx.fillRect(state.food.x * state.gridSize, state.food.y * state.gridSize, state.gridSize - 1, state.gridSize - 1);
+        draw(ctx, canvas);
 
         loopRef.current = requestAnimationFrame(gameLoop);
-    }, [isPaused, gameOver]); // Dependencies for useCallback
+    }, [isPaused, gameOver, draw]); // Dependencies for useCallback
 
     const pausedRef = useRef(false);
     useEffect(() => { pausedRef.current = isPaused; }, [isPaused]);
@@ -226,11 +243,12 @@ export const SnakeGame = () => {
         setScore(0);
         setGameOver(false);
         // Reset game state
-        gameState.current.snake = [{ x: 10, y: 10 }];
+        gameState.current.hasMoved = false;
+        placeSnake();
         gameState.current.food = { x: 15, y: 15 };
         gameState.current.direction = { x: 1, y: 0 };
         gameState.current.nextDirection = { x: 1, y: 0 };
-        gameState.current.lastUpdate = 0;
+        gameState.current.lastUpdate = performance.now() + START_HOLD_MS;
         gameState.current.isRunning = true;
         gameState.current.soundSystem = new SimpleSoundSystem(); // Re-initialize sound system
         if (loopRef.current !== undefined) {
@@ -238,7 +256,7 @@ export const SnakeGame = () => {
             loopRef.current = undefined;
         }
         loopRef.current = requestAnimationFrame(gameLoop); // Start new loop
-    }, [gameLoop]); // Depend on gameLoop
+    }, [gameLoop, placeSnake]); // Depend on gameLoop
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -260,6 +278,8 @@ export const SnakeGame = () => {
         state.rows = Math.max(16, Math.floor(canvas.height / state.gridSize));
         state.food = { x: Math.min(state.food.x, state.cols - 1), y: Math.min(state.food.y, state.rows - 1) };
         setHighScore(state.highScoreManager.getHighScore());
+        if (!state.hasMoved) placeSnake();
+        draw(ctx, canvas);
 
         // Input
         const up = () => steer(0, -1);
@@ -280,7 +300,7 @@ export const SnakeGame = () => {
         // Initial call to start the game loop
         if (!gameOver) { // Ensure game doesn't start if already game over
             state.isRunning = true;
-            state.lastUpdate = performance.now();
+            state.lastUpdate = performance.now() + (state.hasMoved ? 0 : START_HOLD_MS);
             loopRef.current = requestAnimationFrame(gameLoop);
         }
 
@@ -289,7 +309,7 @@ export const SnakeGame = () => {
             keyboardManager.unbindAll();
             if (loopRef.current !== undefined) cancelAnimationFrame(loopRef.current); // Clean up animation frame
         };
-    }, [gameOver, gameLoop]); // Depend on gameOver and gameLoop
+    }, [gameOver, gameLoop, placeSnake, draw, steer]); // Depend on gameOver and gameLoop
 
     return (
         <GameContainer>
