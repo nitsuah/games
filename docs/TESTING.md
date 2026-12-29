@@ -52,7 +52,9 @@ The journey suite is separate and uses `npm run test:journeys` with its dedicate
 
 Asteroid is landscape only on touch screens, so in portrait the check is for its rotate prompt.
 
-Not covered by this check: whether the whole board fits the viewport height, touch gameplay, pause, restart and game over.
+It also checks that the board fits the viewport height and that the Asteroid touch controls are fully on screen.
+
+Not covered by this check: touch gameplay, pause, restart and game over.
 
 ### Evidence from CI
 

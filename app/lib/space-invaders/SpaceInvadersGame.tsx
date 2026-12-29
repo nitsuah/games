@@ -62,25 +62,14 @@ const TouchControls = styled.div`
     padding-bottom: max(12px, env(safe-area-inset-bottom));
   }
 
-  /* Landscape mobile: controls beside canvas */
-  @media (max-width: 900px) and (orientation: landscape) {
-    position: relative;
-    width: auto;
-    max-width: none;
-    height: 100%;
-    padding: 0 8px;
-    align-items: center;
-    flex-direction: row;
-    justify-content: space-between;
-  }
+  align-items: flex-end;
 
-  > div { pointer-events: auto; }
-  > button { pointer-events: auto; }
-
-  /* Landscape: joystick on left, shoot on right */
-  @media (max-width: 900px) and (orientation: landscape) {
-    > div:first-child { order: -1; margin-right: auto; }
-    > button:last-child { order: 1; margin-left: auto; }
+  > div,
+  > button {
+    pointer-events: auto;
+    /* The shared stick and button position themselves; here the row places them:
+       stick bottom left, FIRE bottom right. */
+    position: static;
   }
 `;
 

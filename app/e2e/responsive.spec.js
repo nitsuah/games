@@ -58,8 +58,20 @@ for (const viewport of VIEWPORTS) {
               withinWidth: box.left >= -1 && box.right <= window.innerWidth + 1,
               // Overlays that pass clicks through are invisible to elementFromPoint.
               uncovered: top === el,
+              fitsHeight: box.height <= window.innerHeight + 1,
             };
-          })).toEqual({ sized: true, withinWidth: true, uncovered: true });
+          })).toEqual({ sized: true, withinWidth: true, uncovered: true, fitsHeight: true });
+          // Flappy sits in the scrolling cabinet; these fill the screen, so no edge may be cut off.
+          if (['breakout', 'pong', 'space-invaders'].includes(path)) {
+            const box = await play.boundingBox();
+            expect(box.y).toBeGreaterThanOrEqual(-1);
+            expect(box.y + box.height).toBeLessThanOrEqual(viewport.size.height + 1);
+          }
+          if (path === 'asteroid' && viewport.touch) {
+            for (const control of await page.locator('[data-touch-control]').all()) {
+              await expect(control).toBeInViewport({ ratio: 1 });
+            }
+          }
         }
 
         await attachScreenshot(page, testInfo, `${path} playing`);

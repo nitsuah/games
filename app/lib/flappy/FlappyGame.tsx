@@ -12,7 +12,7 @@ const GameContainer = styled.div`
   width: 100%;
   /* A definite height: the arcade frame gives percentages nothing to resolve against. */
   height: min(70vh, 640px);
-  min-height: 440px;
+  min-height: min(440px, calc(100dvh - 16px));
   background: #000;
   border: 4px solid #333;
   margin: 0 auto;

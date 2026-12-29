@@ -68,6 +68,12 @@ const TouchControlsWrapper = styled.div`
   align-items: center;
   gap: 12px;
   pointer-events: all;
+
+  /* The shared stick and FIRE button position themselves absolutely, which leaves
+     these wrappers with no width and hangs the sticks off the screen edges. */
+  & > * {
+    position: static;
+  }
 `;
 
 // Reload button for touch
