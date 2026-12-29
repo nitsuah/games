@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- Fix: Snake, Breakout and Space Invaders share one score display that scales with the board, so it no longer covers bricks or invaders or sits under the pause button in phone landscape. Space Invaders no longer clips the top of its board on portrait phones (#479).
 - Fix: Snake on a narrow phone no longer hits the wall within a second of starting. It starts near the left wall and waits a second before first moving.
 - Fix: phone landscape no longer cuts off the Breakout, Pong and Flappy Bird boards, and the Asteroid and Space Invaders touch controls sit on screen without overlapping the readouts.
 

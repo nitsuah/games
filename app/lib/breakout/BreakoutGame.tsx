@@ -9,6 +9,7 @@ import { LivesManager } from '@/lib/shared/progression/LivesManager';
 import HighScoreManager from '@/lib/shared/scoring/HighScoreManager';
 import { SimpleSoundSystem } from '@/lib/shared/audio/SimpleSoundSystem';
 import { GameControls } from '@/_components/shared/GameControls';
+import { GameHud } from '../../_components/shared/GameHud';
 
 const GameContainer = styled.div`
     position: relative;
@@ -40,28 +41,6 @@ const Canvas = styled.canvas`
     background: #000;
     box-sizing: border-box;
     touch-action: none;
-`;
-
-const UIOverlay = styled.div`
-    position: absolute;
-    top: 0;
-    left: 0;
-    width: 100%;
-    min-width: 0;
-    padding: 20px 32px 0 32px;
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    color: #fff;
-    font-family: 'Courier New', monospace;
-    font-size: 20px;
-    pointer-events: none;
-    box-sizing: border-box;
-    z-index: 2;
-    @media (max-width: 600px) {
-        font-size: 12px;
-        padding: 8px 12px 0 12px;
-    }
 `;
 
 const GameOverScreen = styled.div`
@@ -425,12 +404,7 @@ export const BreakoutGame = () => {
                 paused={paused}
             />
             <Canvas ref={canvasRef} width={800} height={600} />
-            <UIOverlay>
-                <div>SCORE: {score}</div>
-                <div>LEVEL: {level}</div>
-                <div>LIVES: {lives}</div>
-                <div>HI: {highScore}</div>
-            </UIOverlay>
+            <GameHud left={[['SCORE', score], ['LEVEL', level]]} right={[['LIVES', lives], ['HI', highScore]]} />
 
             {gameOver && (
                 <GameOverScreen>
