@@ -142,7 +142,7 @@ const Button = styled.button`
   }
 `;
 
-export const SpaceInvadersGame = () => {
+const SpaceInvadersRun = ({ onRestart }: { onRestart: () => void }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const [score, setScore] = useState(0);
   const [lives, setLives] = useState(3);
@@ -151,7 +151,11 @@ export const SpaceInvadersGame = () => {
   const [highScore, setHighScore] = useState(0);
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
-  useEffect(() => { pausedRef.current = paused; }, [paused]);
+  useEffect(() => {
+    pausedRef.current = paused;
+    // Keys or buttons held into the pause menu must not carry back into the run.
+    if (paused) Object.assign(gameState.current.input, { left: false, right: false, fire: false });
+  }, [paused]);
 
   const gameState = useRef({
     player: null as PlayerShip | null,
@@ -190,6 +194,7 @@ export const SpaceInvadersGame = () => {
 
     // Input handling
     const handleKeyDown = (e: KeyboardEvent) => {
+      if (pausedRef.current) return;
       if (e.key === 'ArrowLeft') state.input.left = true;
       if (e.key === 'ArrowRight') state.input.right = true;
       if (e.key === ' ') state.input.fire = true;
@@ -356,16 +361,12 @@ export const SpaceInvadersGame = () => {
     // and all state functions (setScore, setLives, etc.) are stable from React
   }, []);
 
-  const handleRestart = () => {
-    window.location.reload();
-  };
-
   return (
     <div style={{ width: '100%', display: 'flex', flexDirection: 'column', alignItems: 'center' }}>
     <GameContainer>
       <GameControls
         onPause={() => setPaused(p => !p)}
-        onRestart={handleRestart}
+        onRestart={onRestart}
         paused={paused}
       />
       <Canvas ref={canvasRef} width={800} height={600} />
@@ -380,7 +381,7 @@ export const SpaceInvadersGame = () => {
         <GameOverScreen>
           <h2>GAME OVER</h2>
           <p>Final Score: {score}</p>
-          <Button onClick={handleRestart}>TRY AGAIN</Button>
+          <Button onClick={onRestart}>TRY AGAIN</Button>
         </GameOverScreen>
       )}
 
@@ -395,4 +396,10 @@ export const SpaceInvadersGame = () => {
     </GameContainer>
     </div>
   );
+};
+
+export const SpaceInvadersGame = () => {
+  // A new key mounts a fresh run: clean state without reloading the page.
+  const [run, setRun] = useState(0);
+  return <SpaceInvadersRun key={run} onRestart={() => setRun((n) => n + 1)} />;
 };

@@ -129,6 +129,12 @@ setup();
 
 if (embedded) {
   document.documentElement.classList.add('embedded');
+  // Keys pressed inside the frame never reach the page, so pass its pause keys up.
+  window.addEventListener('keydown', e => {
+    if (!e.repeat && (e.key === 'Escape' || e.key.toLowerCase() === 'p')) {
+      window.parent.postMessage({ type: 'arcade:pause-key' }, parentOrigin);
+    }
+  });
   window.addEventListener('message', e => {
     if (e.source !== window.parent || e.origin !== parentOrigin) return;
     if (e.data?.type === 'memory:pause') setPaused(!!e.data.paused);

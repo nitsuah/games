@@ -41,6 +41,7 @@ export default function TankBattlePage() {
             onPause={() => setPaused((p) => !p)}
             onRestart={handleRestart}
             paused={paused}
+            keyboardShortcut={false}
           />
           <TankGame key={gameKey} paused={paused} onPauseToggle={() => setPaused((p) => !p)} />
         </>
