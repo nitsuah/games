@@ -111,18 +111,27 @@ export const GameControls = ({ onPause, onRestart, paused = false, keyboardShort
   const onPauseRef = useRef(onPause);
   useEffect(() => { onPauseRef.current = onPause; }, [onPause]);
 
+  // Where focus was when a key paused the game (noted before the page makes a frame inert).
+  const returnFocusRef = useRef<HTMLElement | null>(null);
+  const pausedRef = useRef(paused);
+  useEffect(() => { pausedRef.current = paused; }, [paused]);
+
   useEffect(() => {
     if (!keyboardShortcut) return undefined;
+    const toggle = () => {
+      if (!pausedRef.current) returnFocusRef.current = document.activeElement as HTMLElement | null;
+      onPauseRef.current();
+    };
     const onKey = (e: KeyboardEvent) => {
       if (e.repeat || (e.key !== 'Escape' && e.key.toLowerCase() !== 'p')) return;
-      onPauseRef.current();
+      toggle();
     };
     // Framed games (Dodge Blocks, Memory Match) forward the same keys as a message.
     const onMessage = (e: MessageEvent) => {
       if (e.data?.type !== 'arcade:pause-key') return;
       const fromOurFrame = Array.from(document.querySelectorAll('iframe'))
         .some((frame) => frame.contentWindow === e.source);
-      if (fromOurFrame) onPauseRef.current();
+      if (fromOurFrame) toggle();
     };
     window.addEventListener('keydown', onKey);
     window.addEventListener('message', onMessage);
@@ -132,9 +141,17 @@ export const GameControls = ({ onPause, onRestart, paused = false, keyboardShort
     };
   }, [keyboardShortcut]);
 
-  // Keyboard players land on Resume when the menu opens.
+  // Keyboard players land on Resume when the menu opens, and get their place back after.
   const resumeRef = useRef<HTMLButtonElement>(null);
-  useEffect(() => { if (paused) resumeRef.current?.focus(); }, [paused, body]);
+  useEffect(() => {
+    if (paused) {
+      resumeRef.current?.focus();
+      return;
+    }
+    const previous = returnFocusRef.current;
+    returnFocusRef.current = null;
+    if (previous?.isConnected && previous !== document.body) previous.focus();
+  }, [paused, body]);
 
   if (!body) return null;
 

@@ -129,6 +129,12 @@ setup();
 
 if (embedded) {
   document.documentElement.classList.add('embedded');
+  // The page's pause menu takes focus and blurs the card; give it back when the frame regains it.
+  let lastCard = -1;
+  gameEl.addEventListener('focusin', e => { lastCard = Array.prototype.indexOf.call(gameEl.children, e.target); });
+  window.addEventListener('focus', () => {
+    if (document.activeElement === document.body) gameEl.children[lastCard]?.focus();
+  });
   // Keys pressed inside the frame never reach the page, so pass its pause keys up.
   window.addEventListener('keydown', e => {
     if (!e.repeat && (e.key === 'Escape' || e.key.toLowerCase() === 'p')) {

@@ -53,6 +53,25 @@ describe('GameControls', () => {
     frame.remove();
   });
 
+  it('returns focus to where it was after a keyboard pause', () => {
+    const Harness = () => {
+      const [paused, setPaused] = React.useState(false);
+      return (
+        <>
+          <button type="button">card</button>
+          <GameControls onPause={() => setPaused((p) => !p)} onRestart={() => {}} paused={paused} />
+        </>
+      );
+    };
+    render(<Harness />);
+    const card = screen.getByRole('button', { name: 'card' });
+    card.focus();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.getByRole('button', { name: 'Resume' })).toHaveFocus();
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(card).toHaveFocus();
+  });
+
   it('focuses Resume when paused and offers Restart and Home', () => {
     const { onRestart } = setup({ paused: true });
     expect(screen.getByRole('button', { name: 'Resume' })).toHaveFocus();

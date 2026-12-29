@@ -34,6 +34,17 @@ for (const game of GAMES) {
   });
 }
 
+test('memory match keeps keyboard focus on the board after a key pause and resume', async ({ page }) => {
+  await page.goto('/memory-match');
+  await startGame(page);
+  const card = page.frameLocator('iframe').locator('.card').first();
+  await card.focus();
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('button', { name: 'Resume', exact: true })).toBeFocused();
+  await page.keyboard.press('Escape');
+  await expect(card).toBeFocused();
+});
+
 test('the pause menu stays on screen on a narrow phone', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 640 });
   await page.goto('/pong');
