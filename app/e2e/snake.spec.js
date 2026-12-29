@@ -22,6 +22,15 @@ test.describe('Snake start-and-play', { tag: '@feature:snake' }, () => {
     expect(errors).toEqual([]);
   });
 
+  test('a narrow phone screen leaves time to steer', async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 568 });
+    await page.goto('/snake');
+    await startGame(page);
+    await expect.poll(() => canvasHasPaint(page)).toBe(true);
+    await page.waitForTimeout(1800);
+    await expect(page.getByRole('heading', { name: 'GAME OVER' })).toBeHidden();
+  });
+
   test('the board stays drawn while paused', async ({ page }) => {
     await page.goto('/snake');
     await startGame(page);
