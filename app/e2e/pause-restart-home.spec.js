@@ -62,6 +62,14 @@ test('asteroid pauses with P and quits home without a browser prompt', { tag: '@
   await startGame(page);
   await expect(page.getByRole('button', { name: 'Pause Game' })).toBeVisible();
 
+  await page.evaluate(() => { window.sameDocument = true; });
+  await page.keyboard.press('p');
+  await page.getByRole('button', { name: /RESTART/ }).click();
+  const confirm = page.getByRole('button', { name: 'YES' });
+  if (await confirm.isVisible()) await confirm.click();
+  await expect(page.getByRole('button', { name: 'Pause Game' })).toBeVisible();
+  expect(await page.evaluate(() => window.sameDocument)).toBe(true);
+
   await page.keyboard.press('p');
   await expect(page.getByRole('button', { name: /RESUME/ })).toBeVisible();
   await page.getByRole('button', { name: /QUIT/ }).click();

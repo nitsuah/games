@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 
-const CooldownManager = ({ _cooldowns, setCooldowns, rapidFireActive }) => {
+const CooldownManager = ({ _cooldowns, setCooldowns, rapidFireActive, isPaused = false }) => {
   useEffect(() => {
+    if (isPaused) return undefined;
     const updateCooldowns = () => {
       setCooldowns((prev) => {
         const updatedCooldowns = { ...prev };
@@ -26,7 +27,7 @@ const CooldownManager = ({ _cooldowns, setCooldowns, rapidFireActive }) => {
 
     const interval = setInterval(updateCooldowns, 1000 / 60);
     return () => clearInterval(interval);
-  }, [setCooldowns, rapidFireActive]);
+  }, [setCooldowns, rapidFireActive, isPaused]);
 
   return null;
 };

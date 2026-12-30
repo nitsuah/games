@@ -102,10 +102,11 @@ const GameCanvas = ({
         setHealth={setHealth}
         onPlayerHit={handlePlayerHit}
         isGameOver={gameOver}
+        isPaused={paused}
         shieldActive={shieldActive}
         setShieldActive={setShieldActive}
       />
-      <TargetCollisionHandler targets={targets} setTargets={setTargets} />
+      <TargetCollisionHandler targets={targets} setTargets={setTargets} isPaused={paused} />
       <TargetList targets={targets} handleTargetHit={handleTargetHit} setTargets={setTargets} isGameOver={gameOver} isPaused={paused} />
 
       <ShieldEffect shieldActive={shieldActive} />

@@ -23,8 +23,10 @@ export const restartGame = ({
   comboRemainingRef,
   setCurrentWave,
   setShowWaveTransition,
+  clearPowerUpTimers,
   colorblindMode = 'none',
 }) => {
+  clearPowerUpTimers?.();
   setScore(0);
   setHits(0);
   setMisses(0);

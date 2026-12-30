@@ -358,7 +358,7 @@ const ShootingSystem = ({
 
   return (
     <>
-      <CooldownManager cooldowns={cooldowns} setCooldowns={setCooldowns} rapidFireActive={rapidFireActive} />
+      <CooldownManager cooldowns={cooldowns} setCooldowns={setCooldowns} rapidFireActive={rapidFireActive} isPaused={isPaused} />
       {explosions.map((explosion) => (
         <Explosion
           key={explosion.id}

@@ -1,6 +1,6 @@
 import { WEAPON_TYPES } from '../config';
 
-export const handleKeyDown = (e, setWeapon, setAmmo, setPaused) => {
+export const handleKeyDown = (e, setWeapon, setAmmo, setPaused, halted = false) => {
   if ((e.code === 'Escape' || e.code === 'KeyP') && !e.repeat) {
     setPaused((prev) => !prev);
     if (document.pointerLockElement) {
@@ -8,6 +8,8 @@ export const handleKeyDown = (e, setWeapon, setAmmo, setPaused) => {
     }
     return;
   }
+  // Nothing else reaches a halted game.
+  if (halted) return;
   if (e.code === 'Digit1') setWeapon('spread');
   if (e.code === 'Digit2') setWeapon('laser');
   if (e.code === 'Digit3') setWeapon('explosive');

@@ -74,10 +74,12 @@ const Game = forwardRef(
   const [gameOver, setGameOver] = useState(false);
   const [paused, setPaused] = useState(false);
   const [showSettings, setShowSettings] = useState(false);
-  // Settings pause the active combo window instead of letting it expire while
+  // The pause menu and the settings panel both halt the game.
+  const halted = paused || showSettings;
+  // Halting holds the active combo window instead of letting it expire while
   // the player is unable to shoot. Resume with the exact remaining duration.
   useEffect(() => {
-    if (showSettings) {
+    if (halted) {
       pauseComboTimer(comboTimerRef, comboDeadlineRef, comboRemainingRef);
       return;
     }
@@ -90,7 +92,7 @@ const Game = forwardRef(
         setComboMultiplier(1);
       },
     );
-  }, [showSettings]);
+  }, [halted]);
 
   const [highScore, setHighScore] = useState(0);
   const [bestAccuracy, setBestAccuracy] = useState(0);
@@ -158,7 +160,8 @@ const Game = forwardRef(
     speedBoostActive,
     setSpeedBoostActive,
     handlePowerUpCollect,
-  } = usePowerUps(setHealth, setTargets, showFlash, setAmmo);
+    clearPowerUpTimers,
+  } = usePowerUps(setHealth, setTargets, showFlash, setAmmo, halted);
 
   // Game audio
   useGameAudio({
@@ -196,7 +199,7 @@ const Game = forwardRef(
   // Wave completion
   useWaveCompletion({
     gameOver,
-    paused,
+    paused: halted,
     showWaveTransition,
     targets,
     currentWave,
@@ -253,10 +256,10 @@ const Game = forwardRef(
 
   // Weapon switch, ammo, & reload handler
   useEffect(() => {
-    const handleKeyDown = (e) => handleKeyDownFn(e, setWeapon, setAmmo, setPaused);
+    const handleKeyDown = (e) => handleKeyDownFn(e, setWeapon, setAmmo, setPaused, halted);
     window.addEventListener('keydown', handleKeyDown);
     return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [setWeapon, setAmmo]);
+  }, [setWeapon, setAmmo, halted]);
 
   // Mouse wheel weapon cycling
   useEffect(() => {
@@ -363,6 +366,7 @@ const Game = forwardRef(
       comboRemainingRef,
       setCurrentWave,
       setShowWaveTransition,
+      clearPowerUpTimers,
       colorblindMode: settings.colorblindMode,
     });
 
@@ -404,7 +408,7 @@ const Game = forwardRef(
       <GameCanvas
         gameOver={gameOver}
         // Settings halt the simulation too, so nothing can hit the player behind the menu.
-        paused={paused || showSettings}
+        paused={halted}
         showWaveTransition={showWaveTransition}
         health={health}
         targets={targets}
@@ -553,6 +557,7 @@ const Game = forwardRef(
               comboRemainingRef,
               setCurrentWave,
               setShowWaveTransition,
+              clearPowerUpTimers,
               colorblindMode: settings.colorblindMode,
             });
             setShowLaser([]);
