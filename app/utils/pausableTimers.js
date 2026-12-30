@@ -4,7 +4,7 @@ export function createPausableTimers() {
   let paused = false;
 
   const arm = (timer) => {
-    timer.startedAt = Date.now();
+    timer.startedAt = performance.now();
     timer.id = setTimeout(() => {
       pending.delete(timer);
       timer.fn();
@@ -28,7 +28,7 @@ export function createPausableTimers() {
       pending.forEach((timer) => {
         if (!paused) return arm(timer);
         clearTimeout(timer.id);
-        timer.remaining = Math.max(0, timer.remaining - (Date.now() - timer.startedAt));
+        timer.remaining = Math.max(0, timer.remaining - (performance.now() - timer.startedAt));
       });
     },
     clear() {

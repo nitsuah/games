@@ -202,3 +202,26 @@ describe('DynamicMusicSystem', () => {
     expect(getDynamicMusicSystem()).toBe(a);
   });
 });
+
+describe('DynamicMusicSystem restarted during the fade', () => {
+  beforeEach(() => jest.useFakeTimers());
+  afterEach(() => jest.useRealTimers());
+
+  it('keeps the new layers and runs one bass loop', () => {
+    const audio = installFakeAudioContext();
+    const m = new DynamicMusicSystem();
+    m.start();
+    const first = m.layers.ambient.drone;
+    m.stop();
+    m.start();
+    const second = m.layers.ambient.drone;
+    const bass = jest.spyOn(m, 'startBassLayer');
+    jest.advanceTimersByTime(2600);
+    expect(first.stop).toHaveBeenCalled();
+    expect(second.stop).not.toHaveBeenCalled();
+    expect(m.layers.ambient.drone).toBe(second);
+    expect(bass).toHaveBeenCalledTimes(1);
+    expect(audio.contexts).toHaveLength(1);
+    m.stop();
+  });
+});
