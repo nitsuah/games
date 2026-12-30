@@ -62,6 +62,13 @@ const Player = ({
     }
   }, [speedBoostActive, BASE_ACCELERATION, MAX_VELOCITY]);
 
+  // Lets the gameplay journey aim from game state. Only in builds made with
+  // NEXT_PUBLIC_E2E_HOOKS=1 (tests), and only when the page defines window.__journey.
+  useEffect(() => {
+    if (process.env.NEXT_PUBLIC_E2E_HOOKS !== '1') return;
+    if (window.__journey) window.__journey.asteroid = { camera, targets };
+  }, [camera, targets]);
+
   useEffect(() => {
     camera.position.set(0, 1, -25); // Moved player back 25 units from spawn points
     camera.rotation.order = 'YXZ';

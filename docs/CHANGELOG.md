@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - Fix: in Asteroid on touch screens, the movement and aim sticks, FIRE and RELOAD work again.
+- Tests: a gameplay journey for every game, from a real mechanic and score change to game over or a win, with video kept on success and failure (#481).
 - Fix: Asteroid shots now score, count toward combos and accuracy, and the run ends with the game over screen when health reaches zero.
 - Fix: Asteroid music restarted during its fade-out no longer loses its drone or doubles its beat; paused power-up and wave timers are unaffected by system clock changes (#479).
 - Fix: in Asteroid, pause now holds power-up, combo, wave and cooldown timers, collisions and weapon keys; a restart drops the last run's pending power-ups and wave; leaving stops the music (#479).
