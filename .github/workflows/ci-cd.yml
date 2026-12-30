@@ -60,6 +60,8 @@ jobs:
       continue-on-error: true
         
     - name: Build application
+      env:
+        NEXT_PUBLIC_E2E_HOOKS: '1' # test-only state for the gameplay journeys; not set in production
       run: |
         cd app
         npm run build

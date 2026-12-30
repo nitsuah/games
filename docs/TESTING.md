@@ -29,7 +29,7 @@ CI installs Chromium and its system dependencies before running browser tests. A
 ```sh
 cd app
 npx playwright install --with-deps chromium
-npm run build
+NEXT_PUBLIC_E2E_HOOKS=1 npm run build
 npm start -- -H 0.0.0.0
 # In another terminal:
 npx wait-on http://localhost:3000 --timeout 60000
@@ -37,6 +37,26 @@ npm run test:e2e
 ```
 
 The journey suite is separate and uses `npm run test:journeys` with its dedicated Playwright configuration.
+
+### Gameplay journeys
+
+`app/e2e/journeys.spec.js` has one test per game, tagged `@journey` and `@feature:<game>`. Each plays the game with real input, checks a visible state change and reaches game over or a win. Video is recorded whether the test passes or fails. Run one game with `npx playwright test journeys -g Snake`.
+
+| Game | Mechanic | State change | Ends with |
+| --- | --- | --- | --- |
+| Asteroid | aim and fire, then ram rocks | score | game over |
+| Tank Battle | aim and fire shells | score | game over |
+| Breakout | move the paddle | score | game over |
+| Flappy Bird | flap through a pipe | score | game over |
+| Pong | move the paddle | score | win |
+| Snake | steer to food | score | game over |
+| Space Invaders | move and fire | score | game over |
+| Memory Match | flip cards | pairs, moves | win |
+| Dodge Blocks | move to dodge | score | game over |
+
+Test-only hook: the Asteroid journey aims from the game's own rock and camera positions. The app exposes them on `window.__journey` only when built with `NEXT_PUBLIC_E2E_HOOKS=1` and the page has defined that object first. Production builds do not set the variable.
+
+Not covered by the journeys: touch input, the responsive viewports (below) and pause or restart (`app/e2e/pause-restart-home.spec.js`).
 
 ### Viewport matrix
 
