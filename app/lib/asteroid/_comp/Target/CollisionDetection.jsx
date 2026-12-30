@@ -3,11 +3,11 @@ import * as THREE from 'three';
 import { splitTarget } from '@/lib/asteroid/_comp/Target/splitTarget';
 import { PLAYER_SPHERE_RADIUS } from '@/lib/asteroid/_comp/config';
 
-const CollisionDetection = ({ setTargets, onPlayerHit, isGameOver }) => {
+const CollisionDetection = ({ setTargets, onPlayerHit, isGameOver, isPaused = false }) => {
   const { camera } = useThree();
 
   useFrame(() => {
-    if (isGameOver) return;
+    if (isGameOver || isPaused) return;
 
     const playerSphere = new THREE.Sphere(camera.position.clone(), PLAYER_SPHERE_RADIUS);
 

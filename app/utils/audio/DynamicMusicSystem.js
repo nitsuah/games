@@ -16,6 +16,8 @@ class DynamicMusicSystem {
     };
     this.gainNodes = {};
     this.masterGain = null;
+    // Bumped by stop(), so timers left over from that run do nothing.
+    this.session = 0;
   }
 
   initialize() {
@@ -97,13 +99,14 @@ class DynamicMusicSystem {
   startBassLayer() {
     if (!this.audioCtx) return;
     
+    const session = this.session;
     const ctx = this.audioCtx;
     const now = ctx.currentTime;
     const tempo = 120; // BPM
     const beatDuration = 60 / tempo;
     
     const playBeat = () => {
-      if (!this.isPlaying) return;
+      if (!this.isPlaying || session !== this.session) return;
       
       const t = ctx.currentTime;
       
@@ -138,6 +141,7 @@ class DynamicMusicSystem {
   startPercussionLayer() {
     if (!this.audioCtx) return;
     
+    const session = this.session;
     const ctx = this.audioCtx;
     const now = ctx.currentTime;
     const tempo = 120; // BPM
@@ -146,7 +150,7 @@ class DynamicMusicSystem {
     let beatCount = 0;
     
     const playPercussion = () => {
-      if (!this.isPlaying) return;
+      if (!this.isPlaying || session !== this.session) return;
       
       const t = ctx.currentTime;
       
@@ -197,6 +201,7 @@ class DynamicMusicSystem {
   startLeadLayer() {
     if (!this.audioCtx) return;
     
+    const session = this.session;
     const ctx = this.audioCtx;
     const now = ctx.currentTime;
     
@@ -205,7 +210,7 @@ class DynamicMusicSystem {
     let noteIndex = 0;
     
     const playNote = () => {
-      if (!this.isPlaying) return;
+      if (!this.isPlaying || session !== this.session) return;
       
       const t = ctx.currentTime;
       const freq = notes[noteIndex % notes.length];
@@ -257,20 +262,25 @@ class DynamicMusicSystem {
     
     // Always start with ambient
     this.startAmbientLayer();
+    const session = this.session;
+    const later = (startLayer, ms) =>
+      setTimeout(() => {
+        if (session === this.session) startLayer();
+      }, ms);
     
     // Add bass from wave 1
     if (wave >= 1) {
-      setTimeout(() => this.startBassLayer(), 2000);
+      later(() => this.startBassLayer(), 2000);
     }
     
     // Add percussion from wave 3
     if (wave >= 3) {
-      setTimeout(() => this.startPercussionLayer(), 4000);
+      later(() => this.startPercussionLayer(), 4000);
     }
     
     // Add lead from wave 5
     if (wave >= 5) {
-      setTimeout(() => this.startLeadLayer(), 6000);
+      later(() => this.startLeadLayer(), 6000);
     }
   }
 
@@ -307,6 +317,10 @@ class DynamicMusicSystem {
     if (!this.audioCtx || !this.isPlaying) return;
     
     this.isPlaying = false;
+    this.session += 1;
+    // Detach now, so a restart during the fade keeps its own layers.
+    const stopped = Object.values(this.layers);
+    this.layers = { ambient: null, bass: null, percussion: null, lead: null };
     
     const now = this.audioCtx.currentTime;
     
@@ -317,7 +331,7 @@ class DynamicMusicSystem {
     
     // Stop all oscillators after fade
     setTimeout(() => {
-      Object.values(this.layers).forEach(layer => {
+      stopped.forEach(layer => {
         if (layer) {
           Object.values(layer).forEach(node => {
             if (node && typeof node.stop === 'function') {
@@ -326,7 +340,6 @@ class DynamicMusicSystem {
           });
         }
       });
-      this.layers = { ambient: null, bass: null, percussion: null, lead: null };
     }, 2500);
   }
 

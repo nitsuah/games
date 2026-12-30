@@ -1,7 +1,8 @@
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { POWER_UPS } from './powerUpConfig';
+import { createPausableTimers } from '../../utils/pausableTimers';
 
-export default function usePowerUps(setHealth, setTargets, showFlash = () => {}, setAmmo = () => {}) {
+export default function usePowerUps(setHealth, setTargets, showFlash = () => {}, setAmmo = () => {}, paused = false) {
   const [shieldActive, setShieldActive] = useState(false);
   const [rapidFireActive, setRapidFireActive] = useState(false);
   const [slowMotionActive, setSlowMotionActive] = useState(false);
@@ -10,14 +11,25 @@ export default function usePowerUps(setHealth, setTargets, showFlash = () => {},
   
   // Track cleanup functions for timeouts
   const cleanupFunctionsRef = useRef([]);
+  // Power-up durations stop counting while the game is halted.
+  const [timers] = useState(createPausableTimers);
+  useEffect(() => { timers.setPaused(paused); }, [timers, paused]);
   
   // Cleanup all timeouts on unmount
   useEffect(() => {
     return () => {
       cleanupFunctionsRef.current.forEach(cleanup => cleanup());
       cleanupFunctionsRef.current = [];
+      timers.clear();
     };
-  }, []);
+  }, [timers]);
+
+  // A restart must not let the last run's power-ups expire into the new one.
+  const clearPowerUpTimers = useCallback(() => {
+    cleanupFunctionsRef.current.forEach(cleanup => cleanup());
+    cleanupFunctionsRef.current = [];
+    timers.clear();
+  }, [timers]);
 
   const handlePowerUpCollect = useCallback(
     (type) => {
@@ -34,6 +46,7 @@ export default function usePowerUps(setHealth, setTargets, showFlash = () => {},
         setInvincibilityActive,
         setSpeedBoostActive,
         setAmmo,
+        schedule: timers.schedule,
       });
       
       // Store cleanup function if returned
@@ -41,7 +54,7 @@ export default function usePowerUps(setHealth, setTargets, showFlash = () => {},
         cleanupFunctionsRef.current.push(cleanup);
       }
     },
-    [setHealth, setTargets, showFlash, setAmmo]
+    [setHealth, setTargets, showFlash, setAmmo, timers]
   );
 
   return {
@@ -56,5 +69,6 @@ export default function usePowerUps(setHealth, setTargets, showFlash = () => {},
     speedBoostActive,
     setSpeedBoostActive,
     handlePowerUpCollect,
+    clearPowerUpTimers,
   };
 }

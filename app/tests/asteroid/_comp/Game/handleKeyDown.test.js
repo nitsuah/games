@@ -134,3 +134,17 @@ describe('handleKeyDown - Keyboard Controls', () => {
     expect(mockSetAmmo).not.toHaveBeenCalled();
   });
 });
+
+describe('handleKeyDown while halted', () => {
+  it('still toggles pause but ignores weapon and reload keys', () => {
+    const setWeapon = jest.fn();
+    const setAmmo = jest.fn();
+    const setPaused = jest.fn();
+    handleKeyDown({ code: 'Digit2' }, setWeapon, setAmmo, setPaused, true);
+    handleKeyDown({ code: 'KeyR' }, setWeapon, setAmmo, setPaused, true);
+    handleKeyDown({ code: 'KeyP' }, setWeapon, setAmmo, setPaused, true);
+    expect(setWeapon).not.toHaveBeenCalled();
+    expect(setAmmo).not.toHaveBeenCalled();
+    expect(setPaused).toHaveBeenCalledTimes(1);
+  });
+});

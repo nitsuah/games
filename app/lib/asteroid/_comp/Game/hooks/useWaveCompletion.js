@@ -1,4 +1,5 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useState } from 'react';
+import { createPausableTimers } from '@/utils/pausableTimers';
 
 /**
  * Wave completion hook - handles wave progression when all targets destroyed
@@ -16,7 +17,14 @@ export function useWaveCompletion({
   setTargets,
   settings,
 }) {
-  const waveTimeoutRef = useRef(null);
+  // The wait for the next wave stops counting while the game is halted.
+  const [timers] = useState(createPausableTimers);
+  useEffect(() => { timers.setPaused(paused); }, [timers, paused]);
+  // A restart ends the transition: the pending wave must not spawn into the new run.
+  useEffect(() => {
+    if (!showWaveTransition) timers.clear();
+  }, [timers, showWaveTransition]);
+  useEffect(() => () => timers.clear(), [timers]);
 
   useEffect(() => {
     if (gameOver || paused || showWaveTransition) return;
@@ -40,15 +48,12 @@ export function useWaveCompletion({
         localStorage.setItem('highestWave', nextWave.toString());
       }
 
-      // Clear any existing timeout
-      if (waveTimeoutRef.current) {
-        clearTimeout(waveTimeoutRef.current);
-      }
+      timers.clear();
 
       // Wait 5 seconds then spawn next wave (increased for stats visibility)
       // Import inside the effect to avoid lint issues with imports only used in callbacks
       import('@/lib/asteroid/_comp/Game/generateTargets').then(({ generateInitialTargets, getTargetCountForWave }) => {
-        waveTimeoutRef.current = setTimeout(() => {
+        timers.schedule(() => {
           setCurrentWave(nextWave);
           const targetCount = getTargetCountForWave(nextWave);
           setTargets(generateInitialTargets(targetCount, nextWave, settings.colorblindMode));
@@ -56,5 +61,5 @@ export function useWaveCompletion({
         }, 5000);
       });
     }
-  }, [targets, gameOver, paused, showWaveTransition, currentWave, highestWave, setHighestWave, setCurrentWave, setShowWaveTransition, setTargets, settings]);
+  }, [targets, gameOver, paused, showWaveTransition, currentWave, highestWave, setHighestWave, setCurrentWave, setShowWaveTransition, setTargets, settings, timers]);
 }

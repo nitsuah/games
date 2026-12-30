@@ -36,6 +36,12 @@ function createPulseEffect(showFlash, color, opacities, delays) {
   };
 }
 
+// Default when the caller has no pausable clock; returns a cancel function.
+function scheduleTimeout(fn, ms) {
+  const id = setTimeout(fn, ms);
+  return () => clearTimeout(id);
+}
+
 /**
  * Creates a timed power-up effect that automatically deactivates after a duration.
  * Extracts common pattern of: activate → show flash → schedule deactivation.
@@ -51,7 +57,7 @@ function createPulseEffect(showFlash, color, opacities, delays) {
  * @returns {Function} Cleanup function to clear timeout
  */
 function createTimedPowerUp(context, color, duration, onActivate, onDeactivate, powerUpType = 'default') {
-  const { setActive, showFlash } = context;
+  const { setActive, showFlash, schedule = scheduleTimeout } = context;
   
   // Activate
   setActive(true);
@@ -60,15 +66,12 @@ function createTimedPowerUp(context, color, duration, onActivate, onDeactivate, 
   if (onActivate) onActivate();
   
   // Schedule deactivation
-  const timeoutId = setTimeout(() => {
+  return schedule(() => {
     setActive(false);
     showFlash(color, 0);
     soundManager.playPowerUpDeactivate(); // Play deactivation sound
     if (onDeactivate) onDeactivate();
   }, duration);
-  
-  // Return cleanup function
-  return () => clearTimeout(timeoutId);
 }
 
 export const POWER_UPS = [
@@ -121,9 +124,9 @@ export const POWER_UPS = [
   {
     type: 'speedBoost',
     duration: 10000,
-    effect: ({ setSpeedBoostActive, showFlash }) => {
+    effect: ({ setSpeedBoostActive, showFlash, schedule }) => {
       return createTimedPowerUp(
-        { setActive: setSpeedBoostActive, showFlash },
+        { setActive: setSpeedBoostActive, showFlash, schedule },
         'orange',
         10000,
         undefined,
@@ -146,9 +149,9 @@ export const POWER_UPS = [
   {
     type: 'invincibility',
     duration: 10000,
-    effect: ({ setInvincibilityActive, showFlash }) => {
+    effect: ({ setInvincibilityActive, showFlash, schedule }) => {
       return createTimedPowerUp(
-        { setActive: setInvincibilityActive, showFlash },
+        { setActive: setInvincibilityActive, showFlash, schedule },
         'yellow',
         10000,
         undefined,
@@ -160,9 +163,9 @@ export const POWER_UPS = [
   {
     type: 'rapidFire',
     duration: 10000,
-    effect: ({ setRapidFireActive, showFlash }) => {
+    effect: ({ setRapidFireActive, showFlash, schedule }) => {
       return createTimedPowerUp(
-        { setActive: setRapidFireActive, showFlash },
+        { setActive: setRapidFireActive, showFlash, schedule },
         'red',
         10000,
         () => console.log('🔫 RAPID FIRE ACTIVATED!'),
@@ -174,7 +177,7 @@ export const POWER_UPS = [
   {
     type: 'slowMotion',
     duration: 10000,
-    effect: ({ setSlowMotionActive, setTargets, showFlash }) => {
+    effect: ({ setSlowMotionActive, setTargets, showFlash, schedule = scheduleTimeout }) => {
       setSlowMotionActive(true);
       showFlash('purple', 100);
       soundManager.playPowerUpActivate('slowMotion'); // Play activation sound
@@ -186,7 +189,7 @@ export const POWER_UPS = [
           speed: target.speed * 0.5,
         }))
       );
-      const timeoutId = setTimeout(() => {
+      return schedule(() => {
         setSlowMotionActive(false);
         showFlash('purple', 0);
         soundManager.playPowerUpDeactivate(); // Play deactivation sound
@@ -204,8 +207,6 @@ export const POWER_UPS = [
           })
         );
       }, 10000);
-      
-      return () => clearTimeout(timeoutId);
     },
   },
 ];

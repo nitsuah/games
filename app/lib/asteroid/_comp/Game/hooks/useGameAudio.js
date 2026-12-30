@@ -37,6 +37,11 @@ export function useGameAudio({
     };
   }, [gameOver, paused, showWaveTransition, currentWave]);
 
+  // Leaving the game stops the music; the system is a singleton that would play on.
+  useEffect(() => () => {
+    import('@/utils/audio/DynamicMusicSystem').then((module) => module.getDynamicMusicSystem().stop());
+  }, []);
+
   // Update music intensity when wave changes
   useEffect(() => {
     if (!gameOver && !paused) {

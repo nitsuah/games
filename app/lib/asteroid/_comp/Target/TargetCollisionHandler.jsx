@@ -22,11 +22,12 @@ function getCollisionCheckInterval(targetCount) {
   return 4; // Every 4 frames for many targets
 }
 
-const TargetCollisionHandler = ({ targets, setTargets }) => {
+const TargetCollisionHandler = ({ targets, setTargets, isPaused = false }) => {
   const frameCountRef = useRef(0);
   const [checkInterval, setCheckInterval] = useState(2);
 
   useFrame(() => {
+    if (isPaused) return;
     if (!targets || targets.length < 2) return;
     
     // Update check interval if target count changed significantly
