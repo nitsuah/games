@@ -37,6 +37,7 @@ const GameContainer = styled.div`
   @media (max-width: 600px) and (orientation: portrait) {
     /* The board plus room for the controls; a fixed 4:3 box clipped the top rows. */
     aspect-ratio: auto;
+    padding-top: 40px; /* the score's own strip above the board */
     padding-bottom: 120px; /* the controls sit below the board, clear of the ship */
   }
 `;
@@ -144,6 +145,12 @@ const SpaceInvadersRun = ({ onRestart }: { onRestart: () => void }) => {
     isRunning: false,
     lastTime: 0,
   });
+
+  // Leaving or restarting the run cuts its sounds.
+  useEffect(() => {
+    const state = gameState.current;
+    return () => state.soundSystem.dispose();
+  }, []);
 
   useEffect(() => {
     const canvas = canvasRef.current;

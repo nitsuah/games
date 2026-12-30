@@ -10,9 +10,16 @@ describe('SimpleSoundSystem', () => {
 
   const lastOsc = () => audio.contexts[0].nodesOf('oscillator').at(-1);
 
-  it('creates an audio context on construction', () => {
-    new SimpleSoundSystem();
+  it('opens one context on the first sound and closes it on dispose', () => {
+    const s = new SimpleSoundSystem();
+    expect(audio.Ctor).not.toHaveBeenCalled();
+    s.hit();
+    s.hit();
     expect(audio.Ctor).toHaveBeenCalledTimes(1);
+    s.dispose();
+    expect(audio.contexts[0].close).toHaveBeenCalledTimes(1);
+    s.hit();
+    expect(audio.Ctor).toHaveBeenCalledTimes(2);
   });
 
   it('playTone sets frequency, envelope and duration', () => {
@@ -61,11 +68,11 @@ describe('SimpleSoundSystem', () => {
     const s = new SimpleSoundSystem();
     expect(s.toggle()).toBe(false);
     ['hit', 'destroy', 'powerUp', 'shoot', 'flap', 'gameOver'].forEach((m) => s[m]());
-    expect(audio.contexts[0].createOscillator).not.toHaveBeenCalled();
+    expect(audio.Ctor).not.toHaveBeenCalled();
     expect(s.toggle()).toBe(true);
     s.setEnabled(false);
     s.shoot();
-    expect(audio.contexts[0].createOscillator).not.toHaveBeenCalled();
+    expect(audio.Ctor).not.toHaveBeenCalled();
     s.setEnabled(true);
     s.shoot();
     expect(audio.contexts[0].createOscillator).toHaveBeenCalled();
