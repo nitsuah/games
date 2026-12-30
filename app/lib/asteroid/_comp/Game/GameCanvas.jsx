@@ -74,10 +74,8 @@ const GameCanvas = ({
         setShowBlueFlash={setShowBlueFlash}
         speedBoostActive={speedBoostActive}
         setPlayerVelocity={setPlayerVelocity}
-        touchMovementKeys={touchMovementKeysRef?.current}
-        touchAimInput={touchAimInputRef?.current}
-        touchShootInput={touchShootInputRef?.current}
-        touchReloadInput={touchReloadInputRef?.current}
+        touchMovementKeys={touchMovementKeysRef}
+        touchAimInput={touchAimInputRef}
       />
       <ShootingSystem
         onHit={onShotHit}
@@ -94,8 +92,8 @@ const GameCanvas = ({
         setCooldowns={setCooldowns}
         setShowLaser={setShowLaser}
         rapidFireActive={rapidFireActive}
-        touchShootInput={touchShootInputRef?.current}
-        touchReloadInput={touchReloadInputRef?.current}
+        touchShootInputRef={touchShootInputRef}
+        touchReloadInputRef={touchReloadInputRef}
       />
       <CollisionDetection
         targets={targets}

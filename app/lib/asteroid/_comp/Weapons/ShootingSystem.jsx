@@ -26,8 +26,8 @@ const ShootingSystem = ({
   targets,
   setTargets,
   rapidFireActive,
-  touchShootInput,
-  touchReloadInput,
+  touchShootInputRef,
+  touchReloadInputRef,
 }) => {
   const { camera, scene } = useThree();
   const { playSound } = useSound();
@@ -39,10 +39,8 @@ const ShootingSystem = ({
   const autoFireIntervalRef = useRef(null);
   const aaShotCounterRef = useRef(0); // Track alternating shots for AA weapon
 
-  // Touch input refs
-  const touchShootRef = useRef(false);
-  const touchReloadRef = useRef(false);
-  const touchAutoFireIntervalRef = useRef(null);
+  // What the touch poll below needs from the latest render.
+  const touchFireRef = useRef({});
 
   const generateEffectId = (prefix) => {
     const id = crypto.randomUUID?.() ?? `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
@@ -289,72 +287,43 @@ const ShootingSystem = ({
     window.addEventListener('mousedown', handleMouseDown);
     window.addEventListener('mouseup', handleMouseUp);
 
-    // Touch input: handle hold-to-fire
-    const handleTouchFire = () => {
-      touchShootRef.current = true;
-      handleShoot();
-
-      const shouldAutoFire = weapon === 'laser' || rapidFireActive;
-
-      if (shouldAutoFire) {
-        if (touchAutoFireIntervalRef.current) {
-          clearInterval(touchAutoFireIntervalRef.current);
-        }
-
-        let fireRate = FIRE_RATES.LASER_CONTINUOUS;
-        if (rapidFireActive) {
-          fireRate = FIRE_RATES.RAPID_FIRE_POWER_UP;
-        }
-
-        touchAutoFireIntervalRef.current = setInterval(() => {
-          if (touchShootRef.current) {
-            handleShoot();
-          }
-        }, fireRate);
-      }
-    };
-
-    const handleTouchRelease = () => {
-      touchShootRef.current = false;
-      if (touchAutoFireIntervalRef.current) {
-        clearInterval(touchAutoFireIntervalRef.current);
-        touchAutoFireIntervalRef.current = null;
-      }
-    };
-
-    // Watch touchShootInput for changes
-    const touchShootIntervalRef = setInterval(() => {
-      if (touchShootInput && !touchShootRef.current) {
-        handleTouchFire();
-      } else if (!touchShootInput && touchShootRef.current) {
-        handleTouchRelease();
-      }
-    }, 50);
-
-    // Touch reload
-    const touchReloadIntervalRef = setInterval(() => {
-      if (touchReloadInput && !touchReloadRef.current) {
-        touchReloadRef.current = true;
-        // Dispatch a custom event for reload
-        window.dispatchEvent(new CustomEvent('touchReload'));
-      } else if (!touchReloadInput && touchReloadRef.current) {
-        touchReloadRef.current = false;
-      }
-    }, 50);
-
     return () => {
       window.removeEventListener('mousedown', handleMouseDown);
       window.removeEventListener('mouseup', handleMouseUp);
       if (autoFireIntervalRef.current) {
         clearInterval(autoFireIntervalRef.current);
       }
-      clearInterval(touchShootIntervalRef);
-      clearInterval(touchReloadIntervalRef);
-      if (touchAutoFireIntervalRef.current) {
-        clearInterval(touchAutoFireIntervalRef.current);
-      }
     };
-  }, [handleShoot, rapidFireActive, weapon, ammo, touchShootInput, touchReloadInput]);
+  }, [handleShoot, rapidFireActive, weapon, ammo]);
+
+  useEffect(() => {
+    touchFireRef.current = { handleShoot, weapon, rapidFireActive };
+  });
+
+  // Touch FIRE and RELOAD. The on-screen buttons only set refs, so poll them. The interval
+  // must outlive renders: while the ship moves the game re-renders faster than it ticks.
+  useEffect(() => {
+    let firing = false;
+    let reloading = false;
+    let lastShot = 0;
+    const poll = setInterval(() => {
+      const { handleShoot: shoot, weapon: current, rapidFireActive: rapid } = touchFireRef.current;
+      const held = Boolean(touchShootInputRef?.current);
+      // Held fire repeats only for the laser and under rapid fire, as with the mouse.
+      const rate = rapid ? FIRE_RATES.RAPID_FIRE_POWER_UP : FIRE_RATES.LASER_CONTINUOUS;
+      const repeats = (current === 'laser' || rapid) && Date.now() - lastShot >= rate;
+      if (held && (!firing || repeats)) {
+        lastShot = Date.now();
+        shoot();
+      }
+      firing = held;
+
+      const pressed = Boolean(touchReloadInputRef?.current);
+      if (pressed && !reloading) window.dispatchEvent(new CustomEvent('touchReload'));
+      reloading = pressed;
+    }, 50);
+    return () => clearInterval(poll);
+  }, [touchShootInputRef, touchReloadInputRef]);
 
   return (
     <>
