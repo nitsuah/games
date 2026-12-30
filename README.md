@@ -128,6 +128,7 @@ This project is deployed as a **Next.js runtime build on Vercel**, not a static 
 - `npm run start` - Start the Next.js production server locally
 - `npm test` - Run unit tests
 - `npm run test:e2e` - Run E2E tests with Playwright
+  (test matrix, gameplay journeys, test-only hooks and CI evidence: [docs/TESTING.md](docs/TESTING.md))
 - `npm run lint` - Check code quality
 
 #### Docker-based Test & Coverage
