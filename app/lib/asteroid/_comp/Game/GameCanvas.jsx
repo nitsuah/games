@@ -23,6 +23,7 @@ const GameCanvas = ({
   setTargets,
   setHealth,
   onHit,
+  onShotHit,
   onMiss,
   setShowBlueFlash,
   weapon,
@@ -79,7 +80,7 @@ const GameCanvas = ({
         touchReloadInput={touchReloadInputRef?.current}
       />
       <ShootingSystem
-        onHit={onHit}
+        onHit={onShotHit}
         onMiss={onMiss}
         isGameOver={gameOver}
         isPaused={paused}

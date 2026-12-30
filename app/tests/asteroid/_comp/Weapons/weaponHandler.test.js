@@ -99,6 +99,13 @@ describe('weaponHandler', () => {
   });
 
   describe('spread', () => {
+    it('reports each target it destroys so the shot scores', () => {
+      const deps = setup({ targets: [target('a', 0, -0.5, -20)] });
+      jest.spyOn(Math, 'random').mockReturnValue(0);
+      weaponHandler({ ...deps, type: 'spread' });
+      expect(deps.onHit).toHaveBeenCalledWith('a');
+    });
+
     // spread muzzle: forward*2 + (0, -0.5, 0) => (0, -0.5, -2)
     it('hits a target inside the cone when the accuracy roll succeeds', () => {
       jest.spyOn(Math, 'random').mockReturnValue(0);
