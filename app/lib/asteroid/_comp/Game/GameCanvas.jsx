@@ -74,8 +74,8 @@ const GameCanvas = ({
         setShowBlueFlash={setShowBlueFlash}
         speedBoostActive={speedBoostActive}
         setPlayerVelocity={setPlayerVelocity}
-        touchMovementKeys={touchMovementKeysRef?.current}
-        touchAimInput={touchAimInputRef?.current}
+        touchMovementKeys={touchMovementKeysRef}
+        touchAimInput={touchAimInputRef}
         touchShootInput={touchShootInputRef?.current}
         touchReloadInput={touchReloadInputRef?.current}
       />
