@@ -11,6 +11,8 @@ import { SimpleSoundSystem } from '@/lib/shared/audio/SimpleSoundSystem';
 import { GameControls } from '@/_components/shared/GameControls';
 import { GameHud } from '../../_components/shared/GameHud';
 
+const EXPAND_SECONDS = 10;
+
 const GameContainer = styled.div`
     position: relative;
     width: 100vw;
@@ -29,6 +31,12 @@ const GameContainer = styled.div`
 
     @media (max-width: 600px) {
         border-width: 2px;
+    }
+
+    /* Portrait phones: the score gets its own strip above the board. */
+    @media (max-width: 600px) and (orientation: portrait) {
+        aspect-ratio: auto;
+        padding-top: 40px;
     }
 `;
 
@@ -92,17 +100,22 @@ export const BreakoutGame = () => {
         livesManager: new LivesManager({ initialLives: 3 }),
         highScoreManager: new HighScoreManager('breakout'),
         soundSystem: new SimpleSoundSystem(),
+        expandLeft: 0,
         input: { left: false, right: false },
         isRunning: false,
         lastTime: 0,
     });
 
-    // Store timeout IDs for cleanup
-    const timeoutRef = useRef<NodeJS.Timeout | null>(null);
     // Store loop function for restart access
     const loopRef = useRef<((timestamp: number) => void) | null>(null);
     // Store current animation frame ID for cancellation
     const frameRef = useRef<number | null>(null);
+
+    // Leaving or restarting the run cuts its sounds.
+    useEffect(() => {
+      const state = gameState.current;
+      return () => state.soundSystem.dispose();
+    }, []);
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -171,6 +184,12 @@ export const BreakoutGame = () => {
 
             const dt = (timestamp - state.lastTime) / 1000;
             state.lastTime = timestamp;
+
+            // Counted in game time, so a pause does not eat into the power-up.
+            if (state.expandLeft > 0) {
+                state.expandLeft -= dt;
+                if (state.expandLeft <= 0 && state.paddle) state.paddle.widthMultiplier = 1;
+            }
 
             // Clear canvas
             ctx.fillStyle = '#000';
@@ -291,16 +310,7 @@ export const BreakoutGame = () => {
                         }));
                     } else if (type === 'expandPaddle' && state.paddle) {
                         state.paddle.widthMultiplier = 1.5;
-                        // Clear any existing timeout
-                        if (timeoutRef.current) {
-                            clearTimeout(timeoutRef.current);
-                        }
-                        timeoutRef.current = setTimeout(() => {
-                            if (state.paddle) {
-                                state.paddle.widthMultiplier = 1;
-                            }
-                            timeoutRef.current = null;
-                        }, 10000);
+                        state.expandLeft = EXPAND_SECONDS;
                     }
                     // Add other powerups...
                 });
@@ -328,11 +338,6 @@ export const BreakoutGame = () => {
             window.removeEventListener('keyup', handleKeyUp);
             canvas.removeEventListener('pointerdown', handlePointer);
             canvas.removeEventListener('pointermove', handlePointer);
-            // Clear any pending timeouts
-            if (timeoutRef.current) {
-                clearTimeout(timeoutRef.current);
-                timeoutRef.current = null;
-            }
             // Cancel any pending animation frame
             if (frameRef.current) {
                 cancelAnimationFrame(frameRef.current);
@@ -371,11 +376,7 @@ export const BreakoutGame = () => {
             state.powerUpSystem.drops = [];
         }
 
-        // Clear any pending timeouts
-        if (timeoutRef.current) {
-            clearTimeout(timeoutRef.current);
-            timeoutRef.current = null;
-        }
+        state.expandLeft = 0;
 
         // Cancel any pending animation frame before starting new loop
         if (frameRef.current) {

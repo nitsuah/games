@@ -107,7 +107,7 @@ const Button = styled.button`
   }
 `;
 
-export const PongGame = ({ paused = false }: { paused?: boolean }) => {
+const PongRun = ({ paused, onRestart }: { paused: boolean; onRestart: () => void }) => {
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const pausedRef = useRef(paused);
     useEffect(() => { pausedRef.current = paused; }, [paused]);
@@ -126,6 +126,12 @@ export const PongGame = ({ paused = false }: { paused?: boolean }) => {
         lastTime: 0,
         winScore: 5,
     });
+
+    // Leaving or restarting the run cuts its sounds.
+    useEffect(() => {
+      const state = gameState.current;
+      return () => state.soundSystem.dispose();
+    }, []);
 
     useEffect(() => {
         const canvas = canvasRef.current;
@@ -297,10 +303,6 @@ export const PongGame = ({ paused = false }: { paused?: boolean }) => {
         // and all state functions (setPlayerScore, setAiScore, setGameOver, setWinner) are stable from React
     }, []);
 
-    const handleRestart = () => {
-        window.location.reload();
-    };
-
     return (
         <GameContainer>
             <Canvas ref={canvasRef} width={800} height={600} />
@@ -313,9 +315,15 @@ export const PongGame = ({ paused = false }: { paused?: boolean }) => {
                 <GameOverScreen>
                     <h2>{winner} WINS!</h2>
                     <p>Final Score: {aiScore} - {playerScore}</p>
-                    <Button onClick={handleRestart}>PLAY AGAIN</Button>
+                    <Button onClick={onRestart}>PLAY AGAIN</Button>
                 </GameOverScreen>
             )}
         </GameContainer>
     );
+};
+
+// Play again starts a new run by remounting it, without reloading the page.
+export const PongGame = ({ paused = false }: { paused?: boolean }) => {
+    const [run, setRun] = useState(0);
+    return <PongRun key={run} paused={paused} onRestart={() => setRun((n) => n + 1)} />;
 };

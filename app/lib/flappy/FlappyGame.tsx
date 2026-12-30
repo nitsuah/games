@@ -110,6 +110,12 @@ export const FlappyGame = () => {
     isRunning: false,
   });
 
+  // Leaving or restarting the run cuts its sounds.
+  useEffect(() => {
+    const state = gameRef.current;
+    return () => state.soundSystem.dispose();
+  }, []);
+
   const [paused, setPaused] = useState(false);
   const pausedRef = useRef(false);
   useEffect(() => { pausedRef.current = paused; }, [paused]);

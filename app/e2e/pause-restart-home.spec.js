@@ -2,6 +2,13 @@
 const { test, expect } = require('@playwright/test');
 const { startGame, trackPageErrors } = require('./helpers');
 
+// The board's pixels; null for memory match, which only changes when a card is played.
+async function boardPixels(page, game) {
+  if (game === 'memory-match') return null;
+  const scope = game === 'dodge-blocks' ? page.frameLocator('iframe') : page;
+  return scope.locator('canvas').first().evaluate((c) => c.toDataURL());
+}
+
 const GAMES = ['fps', 'breakout', 'flappy', 'pong', 'snake', 'space-invaders', 'memory-match', 'dodge-blocks'];
 
 for (const game of GAMES) {
@@ -17,6 +24,13 @@ for (const game of GAMES) {
 
       await pause.click();
       await expect(resume).toBeFocused();
+      // Nothing on the board moves while paused, even with a direction key held.
+      await page.waitForTimeout(100);
+      const frozen = await boardPixels(page, game);
+      await page.keyboard.down('ArrowLeft');
+      await page.waitForTimeout(500);
+      await page.keyboard.up('ArrowLeft');
+      expect((await boardPixels(page, game)) === frozen).toBe(true);
       await page.keyboard.press('Escape');
       await expect(resume).toBeHidden();
 

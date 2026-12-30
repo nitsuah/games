@@ -193,6 +193,12 @@ export const SnakeGame = () => {
         loopRef.current = requestAnimationFrame(gameLoop);
     }, [isPaused, gameOver, draw]); // Dependencies for useCallback
 
+    // Leaving or restarting the run cuts its sounds.
+    useEffect(() => {
+      const state = gameState.current;
+      return () => state.soundSystem.dispose();
+    }, []);
+
     const pausedRef = useRef(false);
     useEffect(() => { pausedRef.current = isPaused; }, [isPaused]);
 
@@ -232,7 +238,6 @@ export const SnakeGame = () => {
         gameState.current.nextDirection = { x: 1, y: 0 };
         gameState.current.lastUpdate = performance.now() + START_HOLD_MS;
         gameState.current.isRunning = true;
-        gameState.current.soundSystem = new SimpleSoundSystem(); // Re-initialize sound system
         if (loopRef.current !== undefined) {
             cancelAnimationFrame(loopRef.current);
             loopRef.current = undefined;

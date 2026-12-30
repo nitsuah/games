@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - Fix: in Asteroid, pause now holds power-up, combo, wave and cooldown timers, collisions and weapon keys; a restart drops the last run's pending power-ups and wave; leaving stops the music (#479).
+- Fix: leaving a game closes its audio (the canvas games no longer open a new audio context on every render); Breakout's wide-paddle power-up no longer runs out during pause; Pong's Play Again no longer reloads the page; score text is at least 14px, in a strip above the board on portrait phones (#479).
 - Fix: Snake, Breakout and Space Invaders share one score display that scales with the board, so it no longer covers bricks or invaders or sits under the pause button in phone landscape. Space Invaders no longer clips the top of its board on portrait phones (#479).
 - Fix: Snake on a narrow phone no longer hits the wall within a second of starting. It starts near the left wall and waits a second before first moving.
 - Fix: phone landscape no longer cuts off the Breakout, Pong and Flappy Bird boards, and the Asteroid and Space Invaders touch controls sit on screen without overlapping the readouts.

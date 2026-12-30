@@ -32,6 +32,8 @@ for (const { path, firstRow } of games) {
       expect(board.y + board.height).toBeLessThanOrEqual(frame.y + frame.height + 1);
       for (const stat of await page.getByTestId('game-hud').getByText(/^[A-Z]+: \d+$/).all()) {
         const box = await stat.boundingBox();
+        // 14px text as drawn, after any scaling.
+        if (viewport.width < viewport.height) expect(box.height).toBeGreaterThanOrEqual(16);
         expect(overlaps(box, pause)).toBe(false);
         expect(box.x).toBeGreaterThanOrEqual(board.x - 1);
         expect(box.x + box.width).toBeLessThanOrEqual(board.x + board.width + 1);
