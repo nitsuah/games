@@ -106,7 +106,6 @@ export const BreakoutGame = () => {
         lastTime: 0,
     });
 
-    // Store timeout IDs for cleanup
     // Store loop function for restart access
     const loopRef = useRef<((timestamp: number) => void) | null>(null);
     // Store current animation frame ID for cancellation
