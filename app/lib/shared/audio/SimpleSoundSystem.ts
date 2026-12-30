@@ -9,14 +9,15 @@ export class SimpleSoundSystem {
     private audioContext: AudioContext | null = null;
     private enabled: boolean = true;
 
-    constructor() {
-        if (typeof window !== 'undefined') {
-            this.audioContext = new (window.AudioContext || window.webkitAudioContext)();
-        }
-    }
-
+    // The context is made on the first sound: games build a system during render,
+    // and a context per render would pile up and never be closed.
     private ensureContext() {
-        if (!this.audioContext) return null;
+        if (!this.audioContext) {
+            if (typeof window === 'undefined') return null;
+            const Ctor = window.AudioContext || window.webkitAudioContext;
+            if (!Ctor) return null;
+            this.audioContext = new Ctor();
+        }
         if (this.audioContext.state === 'suspended') {
             this.audioContext.resume();
         }
@@ -145,6 +146,12 @@ export class SimpleSoundSystem {
 
         oscillator.start(ctx.currentTime);
         oscillator.stop(ctx.currentTime + 0.5);
+    }
+
+    // Silences anything still sounding; a later sound opens a new context.
+    dispose() {
+        this.audioContext?.close();
+        this.audioContext = null;
     }
 
     toggle() {

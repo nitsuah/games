@@ -21,8 +21,8 @@ const Hud = styled.div`
   pointer-events: none;
 `;
 
-// On a scaled board the text shrinks with it, so it stays above the first row of
-// bricks or invaders (50 of 600 board units down).
+// 14px at the smallest: portrait phones give the score a strip above the board, and
+// wider boards have room over the first row (50 of 600 board units down).
 const Row = styled.div<{ $fullScreen: boolean }>`
   display: flex;
   justify-content: space-between;
@@ -32,11 +32,10 @@ const Row = styled.div<{ $fullScreen: boolean }>`
   color: #fff;
   font-family: 'Courier New', monospace;
   line-height: 1.2;
-  font-size: clamp(10px, 2.6cqw, 20px);
+  font-size: clamp(14px, 2.6cqw, 20px);
   padding: clamp(2px, 1cqw, 10px) clamp(6px, 2cqw, 20px) 0;
 
   ${({ $fullScreen }) => $fullScreen && css`
-    font-size: clamp(14px, 2.6cqw, 20px);
     padding-top: max(10px, env(safe-area-inset-top, 0px));
   `}
 `;

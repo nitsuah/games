@@ -1,8 +1,22 @@
 import React, { useState } from 'react';
+import styled from 'styled-components';
 import { ArcadeLayout } from '@/_components/home/ArcadeLayout';
 import { SpaceInvadersGame } from '@/lib/space-invaders/SpaceInvadersGame';
 import { HowToPlay } from '@/_components/shared/HowToPlay';
 import { AudioController } from '@/_components/home/AudioController';
+
+// Shrunk to leave a margin, except on portrait phones where the width is already tight.
+const Stage = styled.div`
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100%;
+  transform: scale(0.85);
+
+  @media (max-width: 600px) and (orientation: portrait) {
+    transform: none;
+  }
+`;
 
 const TOUCH_INSTRUCTIONS = [
   'Joystick: move left and right',
@@ -27,9 +41,9 @@ const SpaceInvadersPage = () => {
       <AudioController inGame />
       {!started && <HowToPlay title="SPACE INVADERS" instructions={INSTRUCTIONS} touchInstructions={TOUCH_INSTRUCTIONS} onStart={() => setStarted(true)} />}
       {started && (
-        <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100%', transform: 'scale(0.85)' }}>
+        <Stage>
           <SpaceInvadersGame />
-        </div>
+        </Stage>
       )}
     </ArcadeLayout>
   );
