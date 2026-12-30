@@ -224,4 +224,35 @@ describe('DynamicMusicSystem restarted during the fade', () => {
     expect(audio.contexts).toHaveLength(1);
     m.stop();
   });
+
+  // Oscillators built in the 2s after start(wave), optionally restarting a run `after` ms old.
+  const built = (wave, after) => {
+    const audio = installFakeAudioContext();
+    const m = new DynamicMusicSystem();
+    if (after) {
+      m.start(wave);
+      jest.advanceTimersByTime(after);
+      m.stop();
+    } else {
+      m.initialize();
+    }
+    const count = () => audio.contexts[0].createOscillator.mock.calls.length;
+    const before = count();
+    m.start(wave);
+    jest.advanceTimersByTime(wave * 1000 + 3000);
+    const made = count() - before;
+    m.stop();
+    jest.advanceTimersByTime(3000);
+    return made;
+  };
+
+  it.each([
+    ['bass', 1, 2100],
+    ['percussion', 3, 4100],
+    ['lead', 5, 6100],
+  ])('leaves no %s loop behind when restarted after it began', (_layer, wave, after) => {
+    jest.spyOn(Math, 'random').mockReturnValue(0.5);
+    expect(built(wave, after)).toBe(built(wave));
+    jest.restoreAllMocks();
+  });
 });
