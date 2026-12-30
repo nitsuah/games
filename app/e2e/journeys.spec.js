@@ -77,44 +77,27 @@ function findPixels(page, match, selector = 'canvas') {
 
 const visible = (locator) => () => locator.isVisible();
 
-// Aim for Asteroid: the offset from the crosshair to the biggest rock on screen. The 3D view
-// cannot be read back, so this decodes a screenshot. Rocks are dim; power-ups and HUD are bright.
-async function sightRock(page) {
-  const clip = { x: 0, y: 90, width: 1280, height: 430 };
-  const png = (await page.screenshot({ clip })).toString('base64');
-  return page.evaluate(
-    async ({ png, clip }) => {
-      const bytes = Uint8Array.from(atob(png), (ch) => ch.charCodeAt(0));
-      const img = await createImageBitmap(new Blob([bytes]));
-      const c = new OffscreenCanvas(img.width / 4, img.height / 4);
-      const g = c.getContext('2d');
-      g.drawImage(img, 0, 0, c.width, c.height);
-      const d = g.getImageData(0, 0, c.width, c.height).data;
-      const at = (p) => ({ x: (p % c.width) * 4 + clip.x - 640, y: Math.floor(p / c.width) * 4 + clip.y - 360 });
-      const lit = new Set();
-      for (let p = 0; p < c.width * c.height; p++) {
-        const rgb = d.slice(p * 4, p * 4 + 3);
-        const hi = Math.max(...rgb);
-        if (hi < 140 && hi - Math.min(...rgb) > 60 && Math.hypot(at(p).x, at(p).y) > 30) lit.add(p);
-      }
-      let best = [];
-      while (lit.size) {
-        const stack = [lit.values().next().value];
-        const blob = [];
-        lit.delete(stack[0]);
-        while (stack.length) {
-          const p = stack.pop();
-          blob.push(p);
-          for (const n of [p - 1, p + 1, p - c.width, p + c.width]) if (lit.delete(n)) stack.push(n);
-        }
-        if (blob.length > best.length) best = blob;
-      }
-      if (best.length < 4) return null;
-      const mean = (axis) => best.reduce((sum, p) => sum + at(p)[axis], 0) / best.length;
-      return { x: mean('x'), y: mean('y') };
-    },
-    { png, clip }
-  );
+// Point the ship at a rock: the biggest to shoot, or the nearest to ram. Reads the game's own
+// rock and camera positions (window.__journey), so aiming does not depend on rendered pixels.
+async function aimAtRock(page, pick) {
+  await page.evaluate((pick) => {
+    const { camera, targets } = window.__journey.asteroid;
+    const from = camera.position;
+    const distance = (t) => Math.hypot(t.x - from.x, t.y - from.y, t.z - from.z);
+    const rank = pick === 'biggest' ? (t) => -t.size / distance(t) : distance;
+    const rock = targets.filter((t) => !t.isHit).sort((a, b) => rank(a) - rank(b))[0];
+    if (!rock) return;
+    const [dx, dy, dz] = [rock.x - from.x, rock.y - from.y, rock.z - from.z];
+    const turn = Math.atan2(-dx, -dz) - camera.rotation.y;
+    const tilt = Math.atan2(dy, Math.hypot(dx, dz)) - camera.rotation.x;
+    // Mouse movement turns the camera 0.002 rad per count.
+    document.dispatchEvent(
+      new MouseEvent('mousemove', {
+        movementX: -Math.atan2(Math.sin(turn), Math.cos(turn)) / 0.002,
+        movementY: -tilt / 0.002,
+      })
+    );
+  }, pick);
 }
 
 test.describe('Gameplay journeys', { tag: '@journey' }, () => {
@@ -279,63 +262,45 @@ test.describe('Gameplay journeys', { tag: '@journey' }, () => {
   test('Asteroid: aims and destroys a rock, then is battered until the run ends', { tag: '@feature:asteroid' }, async ({ page }, testInfo) => {
     test.setTimeout(400000);
     const errors = trackPageErrors(page);
-    // A fixed sequence, so the rocks spawn and drift the same way on every run.
+    // A fixed random sequence and a clock that moves only when the test says so: the rocks spawn
+    // and drift the same way on every run.
     await page.addInitScript(() => {
       let seed = 7;
       Math.random = () => (seed = (seed * 48271) % 2147483647) / 2147483647;
+      window.__journey = {};
     });
-    await page.clock.install();
+    await page.clock.install({ time: 0 });
     await page.goto('/asteroid');
     await startGame(page);
     await page.locator('canvas').first().waitFor();
-    await page.clock.runFor(1500);
+    await page.clock.pauseAt(60000);
+    await page.clock.runFor(500);
+    expect(
+      await page.evaluate(() => !!window.__journey.asteroid),
+      'the app must be built with NEXT_PUBLIC_E2E_HOOKS=1 (see docs/TESTING.md)'
+    ).toBe(true);
     await page.mouse.click(640, 360); // locks the pointer, so mouse movement turns the camera
     await expect.poll(() => page.evaluate(() => !!document.pointerLockElement)).toBe(true);
-
-    const turn = (movementX, movementY = 0) =>
-      page.evaluate((move) => document.dispatchEvent(new MouseEvent('mousemove', move)), { movementX, movementY });
-    // 75 degree vertical field of view at 720px: 469px focal length; 0.002 rad per mouse count.
-    const aim = (rock) => turn(Math.atan(rock.x / 469) / 0.002, Math.atan(rock.y / 469) / 0.002);
     const score = async () => Number((await page.getByText(/^Score: \d+$/).innerText()).replace(/\D/g, ''));
 
-    await turn(Math.PI / 0.002); // the run starts facing away from the field
     for (let shot = 0; shot < 60 && !(await score()); shot++) {
-      await page.clock.runFor(100);
-      const rock = await sightRock(page);
-      if (!rock) {
-        await turn(200);
-        continue;
-      }
-      await aim(rock);
+      await aimAtRock(page, 'biggest');
       await page.keyboard.press('KeyR');
       await page.clock.runFor(50);
       await page.mouse.down();
       await page.clock.runFor(100);
       await page.mouse.up();
+      await page.clock.runFor(100);
     }
     expect(await score()).toBeGreaterThan(0);
     await evidence(page, testInfo, 'asteroid-scored');
 
-    // Fly into whatever is in sight until health runs out. With nothing in sight the ship has
-    // left the field, so level it (the ` key) and look around: four headings, three pitches.
+    // Ram the nearest rock until health runs out.
     const over = page.getByText('GAME OVER');
-    let flying = false;
-    let search = 0;
+    await page.keyboard.down('KeyW');
     for (let step = 0; step < 1500 && !(await over.isVisible()); step++) {
-      const rock = await sightRock(page);
-      if (rock) {
-        await aim(rock);
-      } else {
-        await page.keyboard.press('Backquote');
-        const pitch = [0, 0.7, -0.7][Math.floor(search / 4) % 3];
-        await turn(((search % 4) * Math.PI) / 2 / 0.002, pitch / 0.002);
-        search += 1;
-      }
-      if (!!rock !== flying) {
-        flying = !!rock;
-        await page.keyboard[flying ? 'down' : 'up']('KeyW');
-      }
-      await page.clock.runFor(rock ? 300 : 100);
+      await aimAtRock(page, 'nearest');
+      await page.clock.runFor(200);
     }
     await expect(over).toBeVisible();
     await evidence(page, testInfo, 'asteroid-over');
