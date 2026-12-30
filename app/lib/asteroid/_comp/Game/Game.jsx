@@ -11,13 +11,14 @@ import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts';
 import { useGameEffects } from './hooks/useGameEffects';
 import { useWaveCompletion } from './hooks/useWaveCompletion';
 import { usePlayerCollision } from './hooks/usePlayerCollision';
-import { handleTargetHit as handleTargetHitFn } from '@/lib/asteroid/_comp/Game/handleTargetHit';
+import { handleTargetHit as handleTargetHitFn, awardHit } from '@/lib/asteroid/_comp/Game/handleTargetHit';
 import { handleMiss as handleMissFn } from '@/lib/asteroid/_comp/Game/handleMiss';
 import { restartGame as restartGameFn } from '@/lib/asteroid/_comp/Game/restartGame';
 import { handlePlayerHit as handlePlayerHitFn } from '@/lib/asteroid/_comp/Game/handlePlayerHit';
 import { handleKeyDown as handleKeyDownFn } from '@/lib/asteroid/_comp/Game/handleKeyDown';
 import { loadSavedScores as loadSavedScoresFn } from '@/lib/asteroid/_comp/Game/loadSavedScores';
 import { INITIAL_AMMO, INITIAL_HEALTH } from '@/lib/asteroid/_comp/config';
+import { endRun } from '@/lib/asteroid/_comp/Game/handleGameOver';
 import { generateInitialTargets } from '@/lib/asteroid/_comp/Game/generateTargets';
 import { useScreenShake } from '@/lib/shared/ui/useScreenShake';
 import { pauseComboTimer, resumeComboTimer } from './comboTimer';
@@ -322,6 +323,41 @@ const Game = forwardRef(
     },
     [cooldowns, weapon, ammo, setTargets, setHits, setScore, onHit, setScorePopups, setCrosshairHitFlash]
   );
+  // A weapon destroyed a target (the weapon has already marked it hit).
+  const handleShotHit = useCallback(() => {
+    awardHit({
+      setHits,
+      setScore,
+      onHit,
+      setCombo,
+      setComboMultiplier,
+      comboTimerRef,
+      comboDeadlineRef,
+      comboRemainingRef,
+    });
+    setCrosshairHitFlash(true);
+    setTimeout(() => setCrosshairHitFlash(false), 200);
+  }, [onHit, setScore]);
+
+  // The run ends when health runs out.
+  useEffect(() => {
+    if (health > 0 || gameOver) return;
+    endRun({
+      setGameOver,
+      pauseSound,
+      playSound,
+      hits,
+      misses,
+      score,
+      highScore,
+      setHighScore,
+      setIsNewHighScore,
+      bestAccuracy,
+      setBestAccuracy,
+    });
+    // Only health and gameOver end a run; the rest is read at that moment.
+  }, [health, gameOver]);
+
   // Add logging to confirm splitting logic
   useEffect(() => {
     // console.debug('Targets updated:', targets);
@@ -418,6 +454,7 @@ const Game = forwardRef(
         playSound={playSound}
         pauseSound={pauseSound}
         onHit={onHit}
+        onShotHit={handleShotHit}
         onMiss={handleMissCallback}
         weapon={weapon}
         ammo={ammo}

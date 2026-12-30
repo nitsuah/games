@@ -51,6 +51,7 @@ module.exports = defineConfig({
   // Locally, auto-start the dev server
   webServer: process.env.CI ? undefined : {
     command: 'npm run dev',
+    env: { NEXT_PUBLIC_E2E_HOOKS: '1' },
     url: 'http://localhost:3000',
     reuseExistingServer: true,
     timeout: 120000,
