@@ -107,6 +107,8 @@ export function weaponHandler({
     if (hitTargets.size === 0) {
       playSound('miss');
       if (onMiss) onMiss();
+    } else if (onHit) {
+      hitTargets.forEach((targetId) => onHit(targetId));
     }
 
     // Create buckshot pattern with full randomization
@@ -186,6 +188,8 @@ export function weaponHandler({
     if (hitTargets.size === 0) {
       playSound('miss');
       if (onMiss) onMiss();
+    } else if (onHit) {
+      hitTargets.forEach((targetId) => onHit(targetId));
     }
     return;
   }
@@ -241,6 +245,8 @@ export function weaponHandler({
     if (hitTargets.size === 0) {
       playSound('miss');
       if (onMiss) onMiss();
+    } else if (onHit) {
+      hitTargets.forEach((targetId) => onHit(targetId));
     }
     return;
   }
@@ -285,6 +291,8 @@ export function weaponHandler({
     if (hitTargets.size === 0) {
       playSound('miss');
       if (onMiss) onMiss();
+    } else if (onHit) {
+      hitTargets.forEach((targetId) => onHit(targetId));
     }
     return;
   }

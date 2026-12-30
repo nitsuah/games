@@ -83,6 +83,33 @@ export const handleTargetHit = ({
     return [...updatedTargets, ...newTargets];
   });
 
+  awardHit({
+    pointsEarned,
+    setHits,
+    setScore,
+    onHit,
+    setCombo,
+    setComboMultiplier,
+    comboTimerRef,
+    comboDeadlineRef,
+    comboRemainingRef,
+    setScorePopups,
+  });
+};
+
+/** Count a hit: combo, score and the combo window. Weapons call it for each target they destroy. */
+export const awardHit = ({
+  pointsEarned = 100,
+  setHits,
+  setScore,
+  onHit,
+  setCombo,
+  setComboMultiplier,
+  comboTimerRef,
+  comboDeadlineRef,
+  comboRemainingRef,
+  setScorePopups,
+}) => {
   setHits((prevHits) => prevHits + 1);
 
   // Combo logic
