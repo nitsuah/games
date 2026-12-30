@@ -231,7 +231,7 @@ const AsteroidContent = () => {
       </Instructions>
       <Crosshair />
       <Game
-        ref={gameRef}
+        controlsRef={gameRef}
         onHit={handleHit}
         onMiss={handleMiss}
       />

@@ -1,4 +1,4 @@
-import { useState, useCallback, useRef, useEffect, forwardRef } from 'react';
+import { useState, useCallback, useRef, useEffect } from 'react';
 import { useSound } from '@/utils/audio/useSound';
 import { useAudio } from '@/contexts/AudioContext';
 import { useSettings } from '@/contexts/SettingsContext';
@@ -47,17 +47,18 @@ const KillStreakAnnouncement = dynamic(() => import('@/lib/asteroid/_comp/UI/Kil
 const SettingsMenu = dynamic(() => import('@/lib/asteroid/_comp/UI/SettingsMenu'), { ssr: false });
 import { GameControls } from '@/_components/shared/GameControls';
 
-const Game = forwardRef(
-  (props, ref) => {
+// The page loads this with next/dynamic, which keeps `ref` for itself in the pages
+// router, so the touch controls get their handle through `controlsRef`.
+const Game = (props) => {
   const { onHit, onMiss } = props;
 
-  // Touch input state - exposed via forwardRef
+  // Touch input state - exposed to the page through controlsRef
   const {
     touchMovementKeysRef,
     touchAimInputRef,
     touchShootRef,
     touchReloadRef,
-  } = useTouchInput(ref);
+  } = useTouchInput(props.controlsRef);
 
   const { musicEnabled } = useAudio();
   const { settings } = useSettings();
@@ -629,6 +630,6 @@ const Game = forwardRef(
       )}
     </div>
   );
-});
+};
 
 export default Game;

@@ -26,8 +26,8 @@ const ShootingSystem = ({
   targets,
   setTargets,
   rapidFireActive,
-  touchShootInput,
-  touchReloadInput,
+  touchShootInputRef,
+  touchReloadInputRef,
 }) => {
   const { camera, scene } = useThree();
   const { playSound } = useSound();
@@ -322,22 +322,24 @@ const ShootingSystem = ({
       }
     };
 
-    // Watch touchShootInput for changes
+    // Poll the refs: the on-screen buttons set them without re-rendering anything.
     const touchShootIntervalRef = setInterval(() => {
-      if (touchShootInput && !touchShootRef.current) {
+      const held = touchShootInputRef?.current;
+      if (held && !touchShootRef.current) {
         handleTouchFire();
-      } else if (!touchShootInput && touchShootRef.current) {
+      } else if (!held && touchShootRef.current) {
         handleTouchRelease();
       }
     }, 50);
 
     // Touch reload
     const touchReloadIntervalRef = setInterval(() => {
-      if (touchReloadInput && !touchReloadRef.current) {
+      const pressed = touchReloadInputRef?.current;
+      if (pressed && !touchReloadRef.current) {
         touchReloadRef.current = true;
         // Dispatch a custom event for reload
         window.dispatchEvent(new CustomEvent('touchReload'));
-      } else if (!touchReloadInput && touchReloadRef.current) {
+      } else if (!pressed && touchReloadRef.current) {
         touchReloadRef.current = false;
       }
     }, 50);
@@ -354,7 +356,7 @@ const ShootingSystem = ({
         clearInterval(touchAutoFireIntervalRef.current);
       }
     };
-  }, [handleShoot, rapidFireActive, weapon, ammo, touchShootInput, touchReloadInput]);
+  }, [handleShoot, rapidFireActive, weapon, ammo, touchShootInputRef, touchReloadInputRef]);
 
   return (
     <>
