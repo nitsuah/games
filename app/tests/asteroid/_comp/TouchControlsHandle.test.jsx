@@ -11,4 +11,8 @@ describe('Asteroid touch controls handle', () => {
     expect(read('pages/asteroid.jsx')).not.toContain('ref={gameRef}');
     expect(read('lib/asteroid/_comp/Game/Game.jsx')).toContain('useTouchInput(props.controlsRef)');
   });
+
+  it('listens for the event the on-screen RELOAD button sends', () => {
+    expect(read('lib/asteroid/_comp/Game/Game.jsx')).toContain("addEventListener('touchReload'");
+  });
 });

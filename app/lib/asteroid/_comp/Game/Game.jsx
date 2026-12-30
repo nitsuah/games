@@ -259,8 +259,14 @@ const Game = (props) => {
   // Weapon switch, ammo, & reload handler
   useEffect(() => {
     const handleKeyDown = (e) => handleKeyDownFn(e, setWeapon, setAmmo, setPaused, halted);
+    // The on-screen RELOAD button does what the R key does.
+    const handleTouchReload = () => handleKeyDown({ code: 'KeyR' });
     window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
+    window.addEventListener('touchReload', handleTouchReload);
+    return () => {
+      window.removeEventListener('keydown', handleKeyDown);
+      window.removeEventListener('touchReload', handleTouchReload);
+    };
   }, [setWeapon, setAmmo, halted]);
 
   // Mouse wheel weapon cycling
