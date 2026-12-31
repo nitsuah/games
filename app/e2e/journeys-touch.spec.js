@@ -170,8 +170,13 @@ for (const viewport of [
       const frame = await gameFrame(page, 'memory-match');
       const cards = frame.locator('#game .card');
 
+      const symbols = await frame.evaluate('cards.map((c) => c.symbol)');
+
+      // Check each face before time moves on: a mismatched pair turns back over.
       await cards.nth(0).tap();
+      await expect(cards.nth(0)).toHaveText(symbols[0]);
       await cards.nth(1).tap();
+      await expect(cards.nth(1)).toHaveText(symbols[1]);
       await page.clock.runFor(1500);
       // The board shows its move count only on winning, so read the game's own counter.
       await expect.poll(() => frame.evaluate('moves')).toBe(1);
