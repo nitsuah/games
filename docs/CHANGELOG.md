@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ## [Unreleased]
 
 - Security: updated ws to 8.23.4, js-yaml to 4.3.3 and glob to 15.0.20 to clear npm advisories.
+- CI: a deliberately failing test must keep its trace, video and screenshot in the uploaded evidence (#481).
 - Fix: in Dodge Blocks on phones the player and falling blocks stay on the board, and the on-screen buttons are bigger, match the arcade and fit beside or below it (#409).
 - Tests: touch journeys for every game, a phone and desktop viewport matrix, and a deliberately failing test for checking failure evidence (#481).
 - Fix: in Asteroid on touch screens, the movement and aim sticks, FIRE and RELOAD work again.
