@@ -4,6 +4,8 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 out=test-results-demo
+# Files left by an earlier run must not count as this run's evidence.
+rm -rf "$out" || exit 1
 
 # Its own output folder and reporter, so the real run's report and results are left alone.
 if EVIDENCE_DEMO=1 npx playwright test evidence-demo --project=chromium --retries=0 --reporter=line --output="$out" "$@"; then
