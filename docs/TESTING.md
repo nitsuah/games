@@ -40,7 +40,9 @@ The journey suite is separate and uses `npm run test:journeys` with its dedicate
 
 ### Gameplay journeys
 
-`app/e2e/journeys.spec.js` has one test per game, tagged `@journey` and `@feature:<game>`. Each plays the game with real input, checks a visible state change and reaches game over or a win. Video is recorded whether the test passes or fails. Run one game with `npx playwright test journeys -g Snake`.
+`app/e2e/journeys.spec.js` (desktop) and `app/e2e/journeys-touch.spec.js` (touch) each have one test per game, tagged `@journey` and `@feature:<game>`, grouped by viewport. Video is recorded whether a test passes or fails. Run one game with `npx playwright test journeys -g Snake`.
+
+The desktop journeys play with keyboard and mouse to game over or a win, at 1365x768 and 1024x768.
 
 | Game | Mechanic | State change | Ends with |
 | --- | --- | --- | --- |
@@ -56,7 +58,32 @@ The journey suite is separate and uses `npm run test:journeys` with its dedicate
 
 Test-only hook: the Asteroid journey aims from the game's own rock and camera positions. The app exposes them on `window.__journey` only when built with `NEXT_PUBLIC_E2E_HOOKS=1` and the page has defined that object first. Production builds do not set the variable.
 
-Not covered by the journeys: touch input, the responsive viewports (below) and pause or restart (`app/e2e/pause-restart-home.spec.js`).
+The touch journeys use the on-screen controls a player would, on an emulated phone, and check one mechanic and its visible effect. They run at 390x844, 844x390 and 320x640; Asteroid only at 844x390, because it asks phones to rotate. They are Chromium only (touches are sent through its debugging protocol).
+
+| Game | Touch control | Visible effect |
+| --- | --- | --- |
+| Asteroid | FIRE, both sticks, RELOAD | ammo, position, heading |
+| Tank Battle | FIRE | ammo |
+| Breakout | drag | paddle position |
+| Flappy Bird | tap | bird rises |
+| Pong | drag | paddle position |
+| Snake | stick | snake turns |
+| Space Invaders | stick, FIRE | ship position, score |
+| Memory Match | tap cards | move count |
+| Dodge Blocks | tap the board | player position |
+
+Pause, resume, restart and the way home are covered for all nine games by `app/e2e/pause-restart-home.spec.js`.
+
+### Coverage gaps
+
+No automated journey covers these:
+
+- Physical devices, and Safari's engine (apart from the standalone iPhone tests).
+- Power-ups, level and wave progression, Space Invaders shields, the Asteroid settings menu.
+- Memory Match's mismatch and best score, replaying after a Pong win, Breakout's TRY AGAIN after game over (#482).
+- Sound and animation left running after leaving a game.
+- Touch play through to game over, and Tank Battle's touch movement stick.
+- Phone landscape layout beyond the play surface: on Flappy Bird's game-over panel, PLAY AGAIN can sit below the screen at 844x390.
 
 ### Viewport matrix
 
@@ -74,7 +101,7 @@ Asteroid is landscape only on touch screens, so in portrait the check is for its
 
 It also checks that the board fits the viewport height and that the Asteroid touch controls are fully on screen.
 
-Not covered by this check: touch gameplay, pause, restart and game over.
+Gameplay, pause, restart and game over are the journeys' and the pause spec's job, above.
 
 ### Evidence from CI
 
@@ -83,6 +110,8 @@ Each CI run uploads an `e2e-evidence-<run>-<attempt>` artifact, kept 14 days, li
 - `playwright-report/`: HTML report, with instruction and in-play screenshots for each game and viewport. Open with `npx playwright show-report <unzipped>/playwright-report`.
 - `test-results/junit.xml`: machine-readable results.
 - `test-results/<test>/`: trace, video and screenshot for failed attempts (retries get their own folder). Open a trace with `npx playwright show-trace trace.zip`.
+
+A test that fails on purpose (`app/e2e/evidence-demo.spec.js`, writing to `test-results-demo/`) shows that failure evidence is kept. `app/scripts/check-evidence-demo.sh` runs it and fails if the trace, video or screenshot is missing. Run the script locally; CI does not run it.
 
 ## Other checks
 
