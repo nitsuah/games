@@ -109,8 +109,9 @@ Each CI run uploads an `e2e-evidence-<run>-<attempt>` artifact, kept 14 days, li
 
 - `playwright-report/`: HTML report, with instruction and in-play screenshots for each game and viewport. Open with `npx playwright show-report <unzipped>/playwright-report`.
 - `test-results/junit.xml`: machine-readable results.
-- `test-results-demo/`: evidence from a test that fails on purpose (`app/e2e/evidence-demo.spec.js`). CI runs it through `app/scripts/check-evidence-demo.sh` and fails if the trace, video or screenshot is missing. Run that script locally to see the same.
 - `test-results/<test>/`: trace, video and screenshot for failed attempts (retries get their own folder). Open a trace with `npx playwright show-trace trace.zip`.
+
+A test that fails on purpose (`app/e2e/evidence-demo.spec.js`, writing to `test-results-demo/`) shows that failure evidence is kept. `app/scripts/check-evidence-demo.sh` runs it and fails if the trace, video or screenshot is missing. Run the script locally; CI does not run it.
 
 ## Other checks
 

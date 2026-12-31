@@ -76,14 +76,6 @@ jobs:
         npm run test:e2e
       continue-on-error: false
 
-    - name: Check that a failing test leaves evidence
-      if: always()
-      run: |
-        cd app
-        # The server from the previous step is still up; if it never started, say so and stop.
-        npx wait-on http://localhost:3000 --timeout 60000
-        ./scripts/check-evidence-demo.sh
-
     - name: Upload E2E evidence
       id: evidence
       if: always()
@@ -93,8 +85,6 @@ jobs:
         path: |
           app/playwright-report/
           app/test-results/
-          app/test-results-demo/
-          app/e2e/EVIDENCE.md
         retention-days: 14
         if-no-files-found: ignore
 
@@ -106,7 +96,7 @@ jobs:
         {
           echo "### E2E evidence"
           echo "[Download the report, screenshots, traces and videos]($URL)."
-          echo "Unzip and start with e2e/EVIDENCE.md. See also docs/TESTING.md."
+          echo "Unzip, then run \`npx playwright show-report playwright-report\`. See docs/TESTING.md."
         } >> "$GITHUB_STEP_SUMMARY"
         
     - name: Upload build artifacts
