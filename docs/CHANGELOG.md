@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+- CI: a deliberately failing test must keep its trace, video and screenshot in the uploaded evidence (#481).
 - Tests: touch journeys for every game, a phone and desktop viewport matrix, and a deliberately failing test for checking failure evidence (#481).
 - Fix: in Asteroid on touch screens, the movement and aim sticks, FIRE and RELOAD work again.
 - Tests: a gameplay journey for every game, from a real mechanic and score change to game over or a win, with video kept on success and failure (#481).

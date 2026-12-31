@@ -111,7 +111,7 @@ Each CI run uploads an `e2e-evidence-<run>-<attempt>` artifact, kept 14 days, li
 - `test-results/junit.xml`: machine-readable results.
 - `test-results/<test>/`: trace, video and screenshot for failed attempts (retries get their own folder). Open a trace with `npx playwright show-trace trace.zip`.
 
-A test that fails on purpose (`app/e2e/evidence-demo.spec.js`, writing to `test-results-demo/`) shows that failure evidence is kept. `app/scripts/check-evidence-demo.sh` runs it and fails if the trace, video or screenshot is missing. Run the script locally; CI does not run it.
+A test that fails on purpose (`app/e2e/evidence-demo.spec.js`, writing to `test-results-demo/`) shows that failure evidence is kept. `app/scripts/check-evidence-demo.sh` runs it and fails if the trace, video or screenshot is missing. CI runs it after the E2E tests and uploads its output as `test-results-demo/`, with `app/e2e/EVIDENCE.md` as the artifact's index.
 
 ## Other checks
 
