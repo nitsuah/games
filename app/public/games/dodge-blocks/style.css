@@ -62,23 +62,40 @@ canvas {
   margin-bottom: 16px;
   justify-content: center;
 }
-#move-left, #move-right {
-  min-width: 48px;
-  min-height: 48px;
-}
 button {
-  background: #00ffff;
-  color: #23293a;
-  border: none;
-  border-radius: 6px;
-  padding: 8px 20px;
+  min-height: 48px;
+  background: rgba(0, 255, 255, 0.12);
+  color: #00ffff;
+  border: 2px solid #00ffff;
+  border-radius: 10px;
+  padding: 8px 16px;
+  font-family: 'Courier New', monospace;
   font-size: 1rem;
   font-weight: bold;
+  letter-spacing: 1px;
   cursor: pointer;
-  transition: background 0.2s;
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.15s, color 0.15s;
 }
-button:hover {
-  background: #00bfbf;
+/* The arrows are the main touch controls, so they get the bigger targets. */
+#move-left, #move-right {
+  min-width: 72px;
+  min-height: 56px;
+  font-size: 1.25rem;
+}
+@media (hover: hover) {
+  button:hover { background: rgba(0, 255, 255, 0.25); }
+}
+button:active {
+  background: #00ffff;
+  color: #23293a;
+}
+button:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
 }
 .how-to-play {
   background: #1a1e2a;
@@ -124,55 +141,44 @@ html.embedded .container { margin: 0; padding: 8px; box-shadow: none; }
 html.embedded .game-panel { aspect-ratio: auto; border: 0; }
 html.embedded h1,
 html.embedded .how-to-play { display: none; }
-/* Responsive canvas - scales to available viewport in both orientations */
+/* The board takes what height is left above the buttons, keeping its 2:3 shape. */
 html.embedded canvas {
-  width: min(100%, 320px, calc((100vh - 90px) * 2 / 3));
+  width: min(100%, 400px, calc((100vh - 96px) * 2 / 3));
   height: auto;
   aspect-ratio: 2 / 3;
+  margin-bottom: 0;
 }
 html.embedded .container,
 html.embedded .game-side-layout { width: 100%; box-sizing: border-box; }
-html.embedded .controls { margin-bottom: 0; }
+html.embedded .controls { margin: 8px 0 0; gap: 8px; }
 
-/* Ensure controls are visible and sized properly in both orientations */
-html.embedded .controls {
-  display: flex;
-  gap: 8px;
-  justify-content: center;
-  margin-top: 8px;
-}
-html.embedded #move-left,
-html.embedded #move-right {
-  min-width: 44px;
-  min-height: 44px;
-  padding: 8px 12px;
-  font-size: 1rem;
-  font-weight: bold;
-  background: #00ffff;
-  color: #23293a;
-  border: none;
-  border-radius: 6px;
-  cursor: pointer;
-  touch-action: manipulation;
+/* Narrowest phones: keep clear of the arcade's sound button in the bottom-left corner. */
+@media (max-width: 340px) {
+  html.embedded .controls { gap: 6px; }
+  html.embedded #move-left,
+  html.embedded #move-right { min-width: 60px; }
+  html.embedded #restart { padding: 8px; }
 }
 
-/* Portrait mobile: stack controls below canvas */
-@media (max-width: 480px) and (orientation: portrait) {
+/* Short, wide frame (phone on its side): a button under each thumb, beside the board. */
+@media (max-height: 500px) and (orientation: landscape) {
+  html.embedded .game-panel {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    grid-template-rows: repeat(3, 1fr);
+    align-items: center;
+    column-gap: 16px;
+  }
   html.embedded canvas {
-    width: min(100%, calc(100vh - 140px));
-    max-width: 100%;
+    grid-area: 1 / 2 / 4 / 3;
+    width: calc((100vh - 16px) * 2 / 3);
   }
-  html.embedded .controls {
-    flex-wrap: wrap;
-  }
-}
-
-/* Landscape mobile: controls beside or below canvas */
-@media (max-width: 900px) and (orientation: landscape) {
-  html.embedded canvas {
-    width: min(100%, calc((100vh - 40px) * 2 / 3));
-    max-width: 100%;
-  }
+  html.embedded .controls { display: contents; }
+  html.embedded #restart { grid-area: 1 / 3; justify-self: start; }
+  html.embedded #move-left { grid-area: 2 / 1; justify-self: end; }
+  html.embedded #move-right { grid-area: 2 / 3; justify-self: start; }
+  html.embedded #move-left,
+  html.embedded #move-right { min-height: 72px; }
 }
 
 /* ===== Standalone page responsive styles ===== */
