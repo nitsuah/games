@@ -4,9 +4,9 @@ const ctx = canvas.getContext('2d');
 let player, blocks, score, running, frame;
 let paused = false;
 
+// The game is played in the canvas's own pixels; CSS scales the picture to fit the screen.
 function getCanvasSize() {
-  const rect = canvas.getBoundingClientRect();
-  return { width: rect.width, height: rect.height };
+  return { width: canvas.width, height: canvas.height };
 }
 
 function reset() {
@@ -78,7 +78,7 @@ document.addEventListener('keydown', e => {
 canvas.addEventListener('pointerdown', e => {
   if (paused) return;
   const r = canvas.getBoundingClientRect();
-  player.x = DodgeTouch.steerFromPointer(e.clientX, r.left, r.width, player.x, player.w, r.width, 24);
+  player.x = DodgeTouch.steerFromPointer(e.clientX, r.left, r.width, player.x, player.w, canvas.width, 24);
 });
 
 document.getElementById('move-left').onclick = () => move(-24);
