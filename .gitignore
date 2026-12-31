@@ -21,6 +21,7 @@ coverage/
 app/test-output.txt
 test-results/
 **/test-results/
+**/test-results-demo/
 playwright-report/
 **/playwright-report/
 playwright/.cache/
